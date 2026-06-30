@@ -1,0 +1,161 @@
+/* ============================================
+   Agent Chat — Markdown 渲染样式
+   ============================================ */
+
+.chat-markdown {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #333;
+  word-break: break-word;
+}
+
+/* ---- 用户消息（蓝底白字）---- */
+.chat-markdown--user,
+.chat-markdown--user p,
+.chat-markdown--user li,
+.chat-markdown--user td,
+.chat-markdown--user th {
+  color: #fff;
+}
+.chat-markdown--user code {
+  color: #fff;
+  background: rgba(255,255,255,0.2);
+}
+.chat-markdown--user a {
+  color: #ffd666;
+}
+.chat-markdown--user blockquote {
+  color: rgba(255,255,255,0.85);
+  border-left-color: rgba(255,255,255,0.4);
+}
+.chat-markdown--user table {
+  border-color: rgba(255,255,255,0.3);
+}
+.chat-markdown--user th {
+  background: rgba(255,255,255,0.2);
+  border-color: rgba(255,255,255,0.3);
+}
+.chat-markdown--user td {
+  border-color: rgba(255,255,255,0.2);
+}
+.chat-markdown--user hr {
+  border-color: rgba(255,255,255,0.25);
+}
+
+/* ---- 段落 ---- */
+.chat-markdown p {
+  margin-bottom: 8px;
+}
+.chat-markdown p:last-child {
+  margin-bottom: 0;
+}
+
+/* ---- 标题 ---- */
+.chat-markdown h1 { font-size: 1.4em; margin: 12px 0 6px; font-weight: 700; }
+.chat-markdown h2 { font-size: 1.25em; margin: 10px 0 5px; font-weight: 700; }
+.chat-markdown h3 { font-size: 1.1em; margin: 8px 0 4px; font-weight: 600; }
+.chat-markdown h4, .chat-markdown h5, .chat-markdown h6 {
+  font-size: 1em; margin: 6px 0 3px; font-weight: 600;
+}
+
+/* ---- 列表 ---- */
+.chat-markdown ul,
+.chat-markdown ol {
+  margin: 4px 0 8px;
+  padding-left: 20px;
+}
+.chat-markdown li {
+  margin-bottom: 2px;
+}
+.chat-markdown li > ul,
+.chat-markdown li > ol {
+  margin-bottom: 0;
+}
+
+/* ---- 行内代码 ---- */
+.chat-markdown code {
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 0.9em;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(0,0,0,0.06);
+}
+.chat-markdown--assistant code {
+  color: #d4380d;
+  background: rgba(0,0,0,0.06);
+}
+
+/* ---- 代码块 ---- */
+.chat-markdown pre {
+  margin: 8px 0;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: #1e1e1e;
+  overflow-x: auto;
+}
+.chat-markdown pre code {
+  color: #d4d4d4;
+  background: none;
+  padding: 0;
+  font-size: 0.85em;
+  line-height: 1.5;
+}
+
+/* ---- 引用块 ---- */
+.chat-markdown blockquote {
+  margin: 8px 0;
+  padding: 4px 12px;
+  border-left: 3px solid #d9d9d9;
+  color: #666;
+}
+.chat-markdown blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+/* ---- 表格 ---- */
+.chat-markdown table {
+  width: 100%;
+  margin: 8px 0;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.chat-markdown th,
+.chat-markdown td {
+  padding: 6px 10px;
+  border: 1px solid #e8e8e8;
+  text-align: left;
+}
+.chat-markdown th {
+  background: #fafafa;
+  font-weight: 600;
+}
+.chat-markdown tr:nth-child(even) td {
+  background: #fafafa;
+}
+
+/* ---- 链接 ---- */
+.chat-markdown a {
+  color: #1890ff;
+  text-decoration: none;
+}
+.chat-markdown a:hover {
+  text-decoration: underline;
+}
+
+/* ---- 分割线 ---- */
+.chat-markdown hr {
+  margin: 12px 0;
+  border: none;
+  border-top: 1px solid #e8e8e8;
+}
+
+/* ---- 图片 ---- */
+.chat-markdown img {
+  max-width: 100%;
+  border-radius: 4px;
+}
+
+/* ---- 强调 ---- */
+.chat-markdown strong {
+  font-weight: 600;
+}

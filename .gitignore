@@ -1,0 +1,58 @@
+# ============================================
+# MRO 合规采购助手 — Git 忽略规则
+# ============================================
+
+# 依赖
+node_modules/
+.pnp
+.pnp.js
+
+# 构建输出
+dist/
+build/
+*.tsbuildinfo
+
+# 环境变量（含 API Key，切勿提交）
+.env
+.env.local
+.env.*.local
+
+# 日志
+logs/
+*.log
+npm-debug.log*
+
+# 数据库文件（从 seed 生成，不提交二进制）
+backend/data/
+data/raw/zkh_*.json
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 操作系统
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# 测试
+coverage/
+.nyc_output/
+
+# Claude Code（本地配置）
+.claude/
+
+# Trae IDE
+.trae/
+
+# Python 爬虫
+crawler/__pycache__/
+crawler/*.pyc
+crawler/.venv/
+crawler/venv/
+*.py[cod]
+__pycache__/

@@ -1,0 +1,4013 @@
+{
+  "timestamp": "2026-06-27T12:56:01.494104",
+  "total_count": 200,
+  "source": "模拟数据（用于项目架构测试）",
+  "keywords": [
+    "劳保手套",
+    "防护手套",
+    "防割手套",
+    "安全手套"
+  ],
+  "products": [
+    {
+      "product_id": "ZK0001",
+      "product_name": "3M 棉织作业手套 M码",
+      "brand_name": "3M",
+      "price": 27.87,
+      "material": "纯棉/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "CE认证",
+      "applicable_scenes": "搬运、装配、日常作业",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0001",
+      "images": [
+        "https://example.com/images/gloves_1.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "L",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0002",
+      "product_name": "丁腈 防静电手套 S码",
+      "brand_name": "丁腈",
+      "price": 122.83,
+      "material": "碳纤维/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "GB标准",
+      "applicable_scenes": "电子制造、半导体",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0002",
+      "images": [
+        "https://example.com/images/gloves_2.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "M",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0003",
+      "product_name": "3M 棉织作业手套 L码",
+      "brand_name": "3M",
+      "price": 141.09,
+      "material": "纯棉/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "搬运、装配、日常作业",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0003",
+      "images": [
+        "https://example.com/images/gloves_3.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "S",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0004",
+      "product_name": "乳胶 耐高温手套 S码",
+      "brand_name": "乳胶",
+      "price": 167.5,
+      "material": "芳纶纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "100副",
+      "certifications": "无",
+      "applicable_scenes": "焊接、冶金、厨房",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0004",
+      "images": [
+        "https://example.com/images/gloves_4.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "均码",
+      "color": "绿色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0005",
+      "product_name": "霍尼韦尔 棉织作业手套 L码",
+      "brand_name": "霍尼韦尔",
+      "price": 10.61,
+      "material": "纯棉/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "无",
+      "applicable_scenes": "搬运、装配、日常作业",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0005",
+      "images": [
+        "https://example.com/images/gloves_5.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "S",
+      "color": "白色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0006",
+      "product_name": "3M 防化手套 S码",
+      "brand_name": "3M",
+      "price": 125.81,
+      "material": "丁基橡胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "GB标准",
+      "applicable_scenes": "化工、制药、危险品处理",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0006",
+      "images": [
+        "https://example.com/images/gloves_6.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "M",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0007",
+      "product_name": "棉织 防割手套 S码",
+      "brand_name": "棉织",
+      "price": 63.32,
+      "material": "高强聚乙烯纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "100副",
+      "certifications": "CE认证",
+      "applicable_scenes": "金属加工、玻璃制造",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0007",
+      "images": [
+        "https://example.com/images/gloves_7.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "L",
+      "color": "绿色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0008",
+      "product_name": "杜邦 防寒保暖手套 XL码",
+      "brand_name": "杜邦",
+      "price": 158.84,
+      "material": "羊毛/羽绒",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "CE认证",
+      "applicable_scenes": "户外作业、冬季施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0008",
+      "images": [
+        "https://example.com/images/gloves_8.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "L",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0009",
+      "product_name": "乳胶 防化手套 L码",
+      "brand_name": "乳胶",
+      "price": 136.17,
+      "material": "丁基橡胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "化工、制药、危险品处理",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0009",
+      "images": [
+        "https://example.com/images/gloves_9.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "S",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0010",
+      "product_name": "安思尔 耐高温手套 L码",
+      "brand_name": "安思尔",
+      "price": 7.38,
+      "material": "芳纶纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "100副",
+      "certifications": "GB标准",
+      "applicable_scenes": "焊接、冶金、厨房",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0010",
+      "images": [
+        "https://example.com/images/gloves_10.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "均码",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0011",
+      "product_name": "乳胶 PVC防护手套 S码",
+      "brand_name": "乳胶",
+      "price": 90.87,
+      "material": "聚氯乙烯",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "无",
+      "applicable_scenes": "家务、清洁、餐饮",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0011",
+      "images": [
+        "https://example.com/images/gloves_1.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "均码",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0012",
+      "product_name": "丁腈 棉织作业手套 S码",
+      "brand_name": "丁腈",
+      "price": 77.11,
+      "material": "纯棉/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "搬运、装配、日常作业",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0012",
+      "images": [
+        "https://example.com/images/gloves_2.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "XL",
+      "color": "白色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0013",
+      "product_name": "霍尼韦尔 防化手套 M码",
+      "brand_name": "霍尼韦尔",
+      "price": 14.93,
+      "material": "丁基橡胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "化工、制药、危险品处理",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0013",
+      "images": [
+        "https://example.com/images/gloves_3.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "XL",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0014",
+      "product_name": "杜邦 防化手套 S码",
+      "brand_name": "杜邦",
+      "price": 148.67,
+      "material": "丁基橡胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "化工、制药、危险品处理",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0014",
+      "images": [
+        "https://example.com/images/gloves_4.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "M",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0015",
+      "product_name": "安思尔 防割手套 M码",
+      "brand_name": "安思尔",
+      "price": 129.05,
+      "material": "高强聚乙烯纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "100副",
+      "certifications": "无",
+      "applicable_scenes": "金属加工、玻璃制造",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0015",
+      "images": [
+        "https://example.com/images/gloves_5.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "L",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0016",
+      "product_name": "棉织 PVC防护手套 M码",
+      "brand_name": "棉织",
+      "price": 95.21,
+      "material": "聚氯乙烯",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "GB标准",
+      "applicable_scenes": "家务、清洁、餐饮",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0016",
+      "images": [
+        "https://example.com/images/gloves_6.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "均码",
+      "color": "白色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0017",
+      "product_name": "杜邦 PVC防护手套 M码",
+      "brand_name": "杜邦",
+      "price": 145.91,
+      "material": "聚氯乙烯",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "家务、清洁、餐饮",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0017",
+      "images": [
+        "https://example.com/images/gloves_7.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "S",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0018",
+      "product_name": "棉织 PVC防护手套 XL码",
+      "brand_name": "棉织",
+      "price": 60.4,
+      "material": "聚氯乙烯",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "GB标准",
+      "applicable_scenes": "家务、清洁、餐饮",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0018",
+      "images": [
+        "https://example.com/images/gloves_8.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "S",
+      "color": "绿色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0019",
+      "product_name": "杜邦 乳胶防护手套 M码",
+      "brand_name": "杜邦",
+      "price": 150.85,
+      "material": "天然乳胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "GB标准",
+      "applicable_scenes": "清洁、医疗、实验室",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0019",
+      "images": [
+        "https://example.com/images/gloves_9.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "均码",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0020",
+      "product_name": "丁腈 一次性丁腈手套 L码",
+      "brand_name": "丁腈",
+      "price": 151.88,
+      "material": "丁腈橡胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "无",
+      "applicable_scenes": "化工、食品加工、医疗",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0020",
+      "images": [
+        "https://example.com/images/gloves_10.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "XL",
+      "color": "白色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0021",
+      "product_name": "安思尔 防滑耐磨手套 L码",
+      "brand_name": "安思尔",
+      "price": 56.7,
+      "material": "橡胶涂层",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "CE认证",
+      "applicable_scenes": "机械操作、建筑施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0021",
+      "images": [
+        "https://example.com/images/gloves_1.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "L",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0022",
+      "product_name": "霍尼韦尔 乳胶防护手套 XL码",
+      "brand_name": "霍尼韦尔",
+      "price": 64.09,
+      "material": "天然乳胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "清洁、医疗、实验室",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0022",
+      "images": [
+        "https://example.com/images/gloves_2.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "S",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0023",
+      "product_name": "霍尼韦尔 耐高温手套 L码",
+      "brand_name": "霍尼韦尔",
+      "price": 54.25,
+      "material": "芳纶纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "焊接、冶金、厨房",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0023",
+      "images": [
+        "https://example.com/images/gloves_3.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "M",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0024",
+      "product_name": "乳胶 防静电手套 L码",
+      "brand_name": "乳胶",
+      "price": 7.18,
+      "material": "碳纤维/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "GB标准",
+      "applicable_scenes": "电子制造、半导体",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0024",
+      "images": [
+        "https://example.com/images/gloves_4.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "S",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0025",
+      "product_name": "乳胶 防寒保暖手套 L码",
+      "brand_name": "乳胶",
+      "price": 174.68,
+      "material": "羊毛/羽绒",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "CE认证",
+      "applicable_scenes": "户外作业、冬季施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0025",
+      "images": [
+        "https://example.com/images/gloves_5.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "S",
+      "color": "白色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0026",
+      "product_name": "PVC 乳胶防护手套 XL码",
+      "brand_name": "PVC",
+      "price": 145.28,
+      "material": "天然乳胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "清洁、医疗、实验室",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0026",
+      "images": [
+        "https://example.com/images/gloves_6.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "XL",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0027",
+      "product_name": "霍尼韦尔 乳胶防护手套 L码",
+      "brand_name": "霍尼韦尔",
+      "price": 153.64,
+      "material": "天然乳胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "GB标准",
+      "applicable_scenes": "清洁、医疗、实验室",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0027",
+      "images": [
+        "https://example.com/images/gloves_7.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "M",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0028",
+      "product_name": "丁腈 防割手套 M码",
+      "brand_name": "丁腈",
+      "price": 138.8,
+      "material": "高强聚乙烯纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "无",
+      "applicable_scenes": "金属加工、玻璃制造",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0028",
+      "images": [
+        "https://example.com/images/gloves_8.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "M",
+      "color": "绿色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0029",
+      "product_name": "杜邦 防滑耐磨手套 M码",
+      "brand_name": "杜邦",
+      "price": 170.13,
+      "material": "橡胶涂层",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "CE认证",
+      "applicable_scenes": "机械操作、建筑施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0029",
+      "images": [
+        "https://example.com/images/gloves_9.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "S",
+      "color": "白色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0030",
+      "product_name": "安思尔 防割手套 M码",
+      "brand_name": "安思尔",
+      "price": 132.7,
+      "material": "高强聚乙烯纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "无",
+      "applicable_scenes": "金属加工、玻璃制造",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0030",
+      "images": [
+        "https://example.com/images/gloves_10.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "XL",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0031",
+      "product_name": "棉织 PVC防护手套 L码",
+      "brand_name": "棉织",
+      "price": 80.6,
+      "material": "聚氯乙烯",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "CE认证",
+      "applicable_scenes": "家务、清洁、餐饮",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0031",
+      "images": [
+        "https://example.com/images/gloves_1.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "XL",
+      "color": "白色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0032",
+      "product_name": "安思尔 防化手套 M码",
+      "brand_name": "安思尔",
+      "price": 119.82,
+      "material": "丁基橡胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "化工、制药、危险品处理",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0032",
+      "images": [
+        "https://example.com/images/gloves_2.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "S",
+      "color": "绿色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0033",
+      "product_name": "PVC 防割手套 M码",
+      "brand_name": "PVC",
+      "price": 117.68,
+      "material": "高强聚乙烯纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "无",
+      "applicable_scenes": "金属加工、玻璃制造",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0033",
+      "images": [
+        "https://example.com/images/gloves_3.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "L",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0034",
+      "product_name": "丁腈 防化手套 M码",
+      "brand_name": "丁腈",
+      "price": 68.15,
+      "material": "丁基橡胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "GB标准",
+      "applicable_scenes": "化工、制药、危险品处理",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0034",
+      "images": [
+        "https://example.com/images/gloves_4.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "XL",
+      "color": "绿色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0035",
+      "product_name": "杜邦 一次性丁腈手套 XL码",
+      "brand_name": "杜邦",
+      "price": 175.19,
+      "material": "丁腈橡胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "GB标准",
+      "applicable_scenes": "化工、食品加工、医疗",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0035",
+      "images": [
+        "https://example.com/images/gloves_5.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "XL",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0036",
+      "product_name": "霍尼韦尔 一次性丁腈手套 L码",
+      "brand_name": "霍尼韦尔",
+      "price": 18.87,
+      "material": "丁腈橡胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "100副",
+      "certifications": "CE认证",
+      "applicable_scenes": "化工、食品加工、医疗",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0036",
+      "images": [
+        "https://example.com/images/gloves_6.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "L",
+      "color": "绿色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0037",
+      "product_name": "乳胶 PVC防护手套 XL码",
+      "brand_name": "乳胶",
+      "price": 17.88,
+      "material": "聚氯乙烯",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "家务、清洁、餐饮",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0037",
+      "images": [
+        "https://example.com/images/gloves_7.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "L",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0038",
+      "product_name": "杜邦 棉织作业手套 M码",
+      "brand_name": "杜邦",
+      "price": 9.24,
+      "material": "纯棉/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "CE认证",
+      "applicable_scenes": "搬运、装配、日常作业",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0038",
+      "images": [
+        "https://example.com/images/gloves_8.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "XL",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0039",
+      "product_name": "3M 耐高温手套 M码",
+      "brand_name": "3M",
+      "price": 159.7,
+      "material": "芳纶纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "CE认证",
+      "applicable_scenes": "焊接、冶金、厨房",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0039",
+      "images": [
+        "https://example.com/images/gloves_9.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "S",
+      "color": "白色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0040",
+      "product_name": "棉织 耐高温手套 L码",
+      "brand_name": "棉织",
+      "price": 114.99,
+      "material": "芳纶纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "焊接、冶金、厨房",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0040",
+      "images": [
+        "https://example.com/images/gloves_10.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "XL",
+      "color": "白色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0041",
+      "product_name": "乳胶 防寒保暖手套 M码",
+      "brand_name": "乳胶",
+      "price": 154.61,
+      "material": "羊毛/羽绒",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "GB标准",
+      "applicable_scenes": "户外作业、冬季施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0041",
+      "images": [
+        "https://example.com/images/gloves_1.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "M",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0042",
+      "product_name": "霍尼韦尔 PVC防护手套 M码",
+      "brand_name": "霍尼韦尔",
+      "price": 107.66,
+      "material": "聚氯乙烯",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "GB标准",
+      "applicable_scenes": "家务、清洁、餐饮",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0042",
+      "images": [
+        "https://example.com/images/gloves_2.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "XL",
+      "color": "绿色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0043",
+      "product_name": "乳胶 耐高温手套 M码",
+      "brand_name": "乳胶",
+      "price": 142.14,
+      "material": "芳纶纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "无",
+      "applicable_scenes": "焊接、冶金、厨房",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0043",
+      "images": [
+        "https://example.com/images/gloves_3.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "S",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0044",
+      "product_name": "安思尔 乳胶防护手套 L码",
+      "brand_name": "安思尔",
+      "price": 144.07,
+      "material": "天然乳胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "清洁、医疗、实验室",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0044",
+      "images": [
+        "https://example.com/images/gloves_4.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "XL",
+      "color": "绿色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0045",
+      "product_name": "乳胶 防寒保暖手套 M码",
+      "brand_name": "乳胶",
+      "price": 82.94,
+      "material": "羊毛/羽绒",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "100副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "户外作业、冬季施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0045",
+      "images": [
+        "https://example.com/images/gloves_5.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "L",
+      "color": "白色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0046",
+      "product_name": "丁腈 防静电手套 XL码",
+      "brand_name": "丁腈",
+      "price": 141.11,
+      "material": "碳纤维/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "电子制造、半导体",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0046",
+      "images": [
+        "https://example.com/images/gloves_6.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "L",
+      "color": "白色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0047",
+      "product_name": "霍尼韦尔 棉织作业手套 L码",
+      "brand_name": "霍尼韦尔",
+      "price": 79.13,
+      "material": "纯棉/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "GB标准",
+      "applicable_scenes": "搬运、装配、日常作业",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0047",
+      "images": [
+        "https://example.com/images/gloves_7.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "L",
+      "color": "白色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0048",
+      "product_name": "杜邦 耐高温手套 S码",
+      "brand_name": "杜邦",
+      "price": 77.18,
+      "material": "芳纶纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "CE认证",
+      "applicable_scenes": "焊接、冶金、厨房",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0048",
+      "images": [
+        "https://example.com/images/gloves_8.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "XL",
+      "color": "白色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0049",
+      "product_name": "乳胶 耐高温手套 M码",
+      "brand_name": "乳胶",
+      "price": 171.06,
+      "material": "芳纶纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "无",
+      "applicable_scenes": "焊接、冶金、厨房",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0049",
+      "images": [
+        "https://example.com/images/gloves_9.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "XL",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0050",
+      "product_name": "棉织 防滑耐磨手套 S码",
+      "brand_name": "棉织",
+      "price": 59.15,
+      "material": "橡胶涂层",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "无",
+      "applicable_scenes": "机械操作、建筑施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0050",
+      "images": [
+        "https://example.com/images/gloves_10.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "均码",
+      "color": "绿色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0051",
+      "product_name": "3M 防寒保暖手套 S码",
+      "brand_name": "3M",
+      "price": 100.38,
+      "material": "羊毛/羽绒",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "GB标准",
+      "applicable_scenes": "户外作业、冬季施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0051",
+      "images": [
+        "https://example.com/images/gloves_1.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "S",
+      "color": "白色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0052",
+      "product_name": "棉织 耐高温手套 M码",
+      "brand_name": "棉织",
+      "price": 140.73,
+      "material": "芳纶纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "无",
+      "applicable_scenes": "焊接、冶金、厨房",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0052",
+      "images": [
+        "https://example.com/images/gloves_2.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "XL",
+      "color": "白色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0053",
+      "product_name": "乳胶 一次性丁腈手套 M码",
+      "brand_name": "乳胶",
+      "price": 130.02,
+      "material": "丁腈橡胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "100副",
+      "certifications": "GB标准",
+      "applicable_scenes": "化工、食品加工、医疗",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0053",
+      "images": [
+        "https://example.com/images/gloves_3.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "L",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0054",
+      "product_name": "3M 防寒保暖手套 S码",
+      "brand_name": "3M",
+      "price": 45.86,
+      "material": "羊毛/羽绒",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "无",
+      "applicable_scenes": "户外作业、冬季施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0054",
+      "images": [
+        "https://example.com/images/gloves_4.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "M",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0055",
+      "product_name": "PVC 棉织作业手套 XL码",
+      "brand_name": "PVC",
+      "price": 158.08,
+      "material": "纯棉/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "搬运、装配、日常作业",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0055",
+      "images": [
+        "https://example.com/images/gloves_5.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "S",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0056",
+      "product_name": "丁腈 防寒保暖手套 XL码",
+      "brand_name": "丁腈",
+      "price": 131.43,
+      "material": "羊毛/羽绒",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "GB标准",
+      "applicable_scenes": "户外作业、冬季施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0056",
+      "images": [
+        "https://example.com/images/gloves_6.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "M",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0057",
+      "product_name": "乳胶 耐高温手套 L码",
+      "brand_name": "乳胶",
+      "price": 113.45,
+      "material": "芳纶纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "100副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "焊接、冶金、厨房",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0057",
+      "images": [
+        "https://example.com/images/gloves_7.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "M",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0058",
+      "product_name": "杜邦 棉织作业手套 S码",
+      "brand_name": "杜邦",
+      "price": 62.45,
+      "material": "纯棉/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "CE认证",
+      "applicable_scenes": "搬运、装配、日常作业",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0058",
+      "images": [
+        "https://example.com/images/gloves_8.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "XL",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0059",
+      "product_name": "乳胶 防割手套 S码",
+      "brand_name": "乳胶",
+      "price": 103.94,
+      "material": "高强聚乙烯纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "无",
+      "applicable_scenes": "金属加工、玻璃制造",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0059",
+      "images": [
+        "https://example.com/images/gloves_9.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "XL",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0060",
+      "product_name": "安思尔 防静电手套 M码",
+      "brand_name": "安思尔",
+      "price": 77.09,
+      "material": "碳纤维/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "CE认证",
+      "applicable_scenes": "电子制造、半导体",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0060",
+      "images": [
+        "https://example.com/images/gloves_10.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "S",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0061",
+      "product_name": "PVC 防寒保暖手套 L码",
+      "brand_name": "PVC",
+      "price": 97.71,
+      "material": "羊毛/羽绒",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "100副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "户外作业、冬季施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0061",
+      "images": [
+        "https://example.com/images/gloves_1.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "S",
+      "color": "绿色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0062",
+      "product_name": "安思尔 棉织作业手套 M码",
+      "brand_name": "安思尔",
+      "price": 102.16,
+      "material": "纯棉/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "无",
+      "applicable_scenes": "搬运、装配、日常作业",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0062",
+      "images": [
+        "https://example.com/images/gloves_2.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "S",
+      "color": "绿色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0063",
+      "product_name": "杜邦 防寒保暖手套 S码",
+      "brand_name": "杜邦",
+      "price": 162.91,
+      "material": "羊毛/羽绒",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "GB标准",
+      "applicable_scenes": "户外作业、冬季施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0063",
+      "images": [
+        "https://example.com/images/gloves_3.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "L",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0064",
+      "product_name": "丁腈 防化手套 M码",
+      "brand_name": "丁腈",
+      "price": 133.0,
+      "material": "丁基橡胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "无",
+      "applicable_scenes": "化工、制药、危险品处理",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0064",
+      "images": [
+        "https://example.com/images/gloves_4.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "均码",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0065",
+      "product_name": "杜邦 防化手套 L码",
+      "brand_name": "杜邦",
+      "price": 39.57,
+      "material": "丁基橡胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "GB标准",
+      "applicable_scenes": "化工、制药、危险品处理",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0065",
+      "images": [
+        "https://example.com/images/gloves_5.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "均码",
+      "color": "绿色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0066",
+      "product_name": "杜邦 防化手套 M码",
+      "brand_name": "杜邦",
+      "price": 19.73,
+      "material": "丁基橡胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "CE认证",
+      "applicable_scenes": "化工、制药、危险品处理",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0066",
+      "images": [
+        "https://example.com/images/gloves_6.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "M",
+      "color": "白色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0067",
+      "product_name": "3M 耐高温手套 M码",
+      "brand_name": "3M",
+      "price": 85.62,
+      "material": "芳纶纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "CE认证",
+      "applicable_scenes": "焊接、冶金、厨房",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0067",
+      "images": [
+        "https://example.com/images/gloves_7.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "均码",
+      "color": "白色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0068",
+      "product_name": "霍尼韦尔 防寒保暖手套 L码",
+      "brand_name": "霍尼韦尔",
+      "price": 62.58,
+      "material": "羊毛/羽绒",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "CE认证",
+      "applicable_scenes": "户外作业、冬季施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0068",
+      "images": [
+        "https://example.com/images/gloves_8.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "均码",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0069",
+      "product_name": "棉织 乳胶防护手套 L码",
+      "brand_name": "棉织",
+      "price": 47.25,
+      "material": "天然乳胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "CE认证",
+      "applicable_scenes": "清洁、医疗、实验室",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0069",
+      "images": [
+        "https://example.com/images/gloves_9.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "均码",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0070",
+      "product_name": "PVC 防静电手套 S码",
+      "brand_name": "PVC",
+      "price": 11.48,
+      "material": "碳纤维/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "100副",
+      "certifications": "CE认证",
+      "applicable_scenes": "电子制造、半导体",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0070",
+      "images": [
+        "https://example.com/images/gloves_10.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "M",
+      "color": "白色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0071",
+      "product_name": "乳胶 PVC防护手套 L码",
+      "brand_name": "乳胶",
+      "price": 23.5,
+      "material": "聚氯乙烯",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "CE认证",
+      "applicable_scenes": "家务、清洁、餐饮",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0071",
+      "images": [
+        "https://example.com/images/gloves_1.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "L",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0072",
+      "product_name": "乳胶 耐高温手套 S码",
+      "brand_name": "乳胶",
+      "price": 162.52,
+      "material": "芳纶纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "CE认证",
+      "applicable_scenes": "焊接、冶金、厨房",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0072",
+      "images": [
+        "https://example.com/images/gloves_2.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "M",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0073",
+      "product_name": "杜邦 防静电手套 XL码",
+      "brand_name": "杜邦",
+      "price": 97.98,
+      "material": "碳纤维/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "100副",
+      "certifications": "GB标准",
+      "applicable_scenes": "电子制造、半导体",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0073",
+      "images": [
+        "https://example.com/images/gloves_3.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "L",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0074",
+      "product_name": "3M 棉织作业手套 M码",
+      "brand_name": "3M",
+      "price": 136.82,
+      "material": "纯棉/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "GB标准",
+      "applicable_scenes": "搬运、装配、日常作业",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0074",
+      "images": [
+        "https://example.com/images/gloves_4.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "均码",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0075",
+      "product_name": "PVC 防静电手套 XL码",
+      "brand_name": "PVC",
+      "price": 105.36,
+      "material": "碳纤维/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "GB标准",
+      "applicable_scenes": "电子制造、半导体",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0075",
+      "images": [
+        "https://example.com/images/gloves_5.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "M",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0076",
+      "product_name": "3M 棉织作业手套 L码",
+      "brand_name": "3M",
+      "price": 70.83,
+      "material": "纯棉/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "CE认证",
+      "applicable_scenes": "搬运、装配、日常作业",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0076",
+      "images": [
+        "https://example.com/images/gloves_6.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "L",
+      "color": "白色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0077",
+      "product_name": "丁腈 防静电手套 M码",
+      "brand_name": "丁腈",
+      "price": 40.35,
+      "material": "碳纤维/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "GB标准",
+      "applicable_scenes": "电子制造、半导体",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0077",
+      "images": [
+        "https://example.com/images/gloves_7.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "M",
+      "color": "白色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0078",
+      "product_name": "3M 防寒保暖手套 L码",
+      "brand_name": "3M",
+      "price": 71.97,
+      "material": "羊毛/羽绒",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "100副",
+      "certifications": "无",
+      "applicable_scenes": "户外作业、冬季施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0078",
+      "images": [
+        "https://example.com/images/gloves_8.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "S",
+      "color": "绿色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0079",
+      "product_name": "棉织 防割手套 XL码",
+      "brand_name": "棉织",
+      "price": 156.91,
+      "material": "高强聚乙烯纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "CE认证",
+      "applicable_scenes": "金属加工、玻璃制造",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0079",
+      "images": [
+        "https://example.com/images/gloves_9.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "M",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0080",
+      "product_name": "安思尔 耐高温手套 L码",
+      "brand_name": "安思尔",
+      "price": 123.85,
+      "material": "芳纶纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "100副",
+      "certifications": "无",
+      "applicable_scenes": "焊接、冶金、厨房",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0080",
+      "images": [
+        "https://example.com/images/gloves_10.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "M",
+      "color": "绿色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0081",
+      "product_name": "3M 乳胶防护手套 S码",
+      "brand_name": "3M",
+      "price": 74.67,
+      "material": "天然乳胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "CE认证",
+      "applicable_scenes": "清洁、医疗、实验室",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0081",
+      "images": [
+        "https://example.com/images/gloves_1.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "S",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0082",
+      "product_name": "乳胶 耐高温手套 S码",
+      "brand_name": "乳胶",
+      "price": 34.7,
+      "material": "芳纶纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "100副",
+      "certifications": "CE认证",
+      "applicable_scenes": "焊接、冶金、厨房",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0082",
+      "images": [
+        "https://example.com/images/gloves_2.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "L",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0083",
+      "product_name": "杜邦 防寒保暖手套 XL码",
+      "brand_name": "杜邦",
+      "price": 167.6,
+      "material": "羊毛/羽绒",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "100副",
+      "certifications": "无",
+      "applicable_scenes": "户外作业、冬季施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0083",
+      "images": [
+        "https://example.com/images/gloves_3.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "M",
+      "color": "白色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0084",
+      "product_name": "PVC 棉织作业手套 S码",
+      "brand_name": "PVC",
+      "price": 68.06,
+      "material": "纯棉/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "GB标准",
+      "applicable_scenes": "搬运、装配、日常作业",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0084",
+      "images": [
+        "https://example.com/images/gloves_4.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "S",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0085",
+      "product_name": "棉织 防寒保暖手套 L码",
+      "brand_name": "棉织",
+      "price": 23.67,
+      "material": "羊毛/羽绒",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "CE认证",
+      "applicable_scenes": "户外作业、冬季施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0085",
+      "images": [
+        "https://example.com/images/gloves_5.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "XL",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0086",
+      "product_name": "棉织 一次性丁腈手套 S码",
+      "brand_name": "棉织",
+      "price": 121.44,
+      "material": "丁腈橡胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "CE认证",
+      "applicable_scenes": "化工、食品加工、医疗",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0086",
+      "images": [
+        "https://example.com/images/gloves_6.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "均码",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.491051"
+    },
+    {
+      "product_id": "ZK0087",
+      "product_name": "棉织 耐高温手套 L码",
+      "brand_name": "棉织",
+      "price": 67.6,
+      "material": "芳纶纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "GB标准",
+      "applicable_scenes": "焊接、冶金、厨房",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0087",
+      "images": [
+        "https://example.com/images/gloves_7.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "XL",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0088",
+      "product_name": "杜邦 防割手套 M码",
+      "brand_name": "杜邦",
+      "price": 157.4,
+      "material": "高强聚乙烯纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "CE认证",
+      "applicable_scenes": "金属加工、玻璃制造",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0088",
+      "images": [
+        "https://example.com/images/gloves_8.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "M",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0089",
+      "product_name": "安思尔 耐高温手套 M码",
+      "brand_name": "安思尔",
+      "price": 125.34,
+      "material": "芳纶纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "GB标准",
+      "applicable_scenes": "焊接、冶金、厨房",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0089",
+      "images": [
+        "https://example.com/images/gloves_9.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "L",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0090",
+      "product_name": "丁腈 防化手套 L码",
+      "brand_name": "丁腈",
+      "price": 88.55,
+      "material": "丁基橡胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "100副",
+      "certifications": "CE认证",
+      "applicable_scenes": "化工、制药、危险品处理",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0090",
+      "images": [
+        "https://example.com/images/gloves_10.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "M",
+      "color": "绿色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0091",
+      "product_name": "PVC 防寒保暖手套 XL码",
+      "brand_name": "PVC",
+      "price": 141.14,
+      "material": "羊毛/羽绒",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "GB标准",
+      "applicable_scenes": "户外作业、冬季施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0091",
+      "images": [
+        "https://example.com/images/gloves_1.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "M",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0092",
+      "product_name": "3M 防化手套 S码",
+      "brand_name": "3M",
+      "price": 178.61,
+      "material": "丁基橡胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "GB标准",
+      "applicable_scenes": "化工、制药、危险品处理",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0092",
+      "images": [
+        "https://example.com/images/gloves_2.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "L",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0093",
+      "product_name": "棉织 乳胶防护手套 M码",
+      "brand_name": "棉织",
+      "price": 44.67,
+      "material": "天然乳胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "100副",
+      "certifications": "CE认证",
+      "applicable_scenes": "清洁、医疗、实验室",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0093",
+      "images": [
+        "https://example.com/images/gloves_3.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "M",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0094",
+      "product_name": "PVC 一次性丁腈手套 M码",
+      "brand_name": "PVC",
+      "price": 90.37,
+      "material": "丁腈橡胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "无",
+      "applicable_scenes": "化工、食品加工、医疗",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0094",
+      "images": [
+        "https://example.com/images/gloves_4.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "S",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0095",
+      "product_name": "安思尔 乳胶防护手套 L码",
+      "brand_name": "安思尔",
+      "price": 121.01,
+      "material": "天然乳胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "GB标准",
+      "applicable_scenes": "清洁、医疗、实验室",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0095",
+      "images": [
+        "https://example.com/images/gloves_5.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "XL",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0096",
+      "product_name": "安思尔 一次性丁腈手套 S码",
+      "brand_name": "安思尔",
+      "price": 108.83,
+      "material": "丁腈橡胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "无",
+      "applicable_scenes": "化工、食品加工、医疗",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0096",
+      "images": [
+        "https://example.com/images/gloves_6.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "L",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0097",
+      "product_name": "乳胶 防静电手套 M码",
+      "brand_name": "乳胶",
+      "price": 13.11,
+      "material": "碳纤维/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "100副",
+      "certifications": "CE认证",
+      "applicable_scenes": "电子制造、半导体",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0097",
+      "images": [
+        "https://example.com/images/gloves_7.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "XL",
+      "color": "白色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0098",
+      "product_name": "棉织 棉织作业手套 S码",
+      "brand_name": "棉织",
+      "price": 83.18,
+      "material": "纯棉/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "搬运、装配、日常作业",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0098",
+      "images": [
+        "https://example.com/images/gloves_8.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "均码",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0099",
+      "product_name": "霍尼韦尔 防滑耐磨手套 L码",
+      "brand_name": "霍尼韦尔",
+      "price": 70.78,
+      "material": "橡胶涂层",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "无",
+      "applicable_scenes": "机械操作、建筑施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0099",
+      "images": [
+        "https://example.com/images/gloves_9.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "S",
+      "color": "白色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0100",
+      "product_name": "PVC 耐高温手套 XL码",
+      "brand_name": "PVC",
+      "price": 82.32,
+      "material": "芳纶纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "GB标准",
+      "applicable_scenes": "焊接、冶金、厨房",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0100",
+      "images": [
+        "https://example.com/images/gloves_10.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "S",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0101",
+      "product_name": "霍尼韦尔 棉织作业手套 M码",
+      "brand_name": "霍尼韦尔",
+      "price": 96.4,
+      "material": "纯棉/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "搬运、装配、日常作业",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0101",
+      "images": [
+        "https://example.com/images/gloves_1.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "XL",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0102",
+      "product_name": "安思尔 PVC防护手套 XL码",
+      "brand_name": "安思尔",
+      "price": 117.56,
+      "material": "聚氯乙烯",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "CE认证",
+      "applicable_scenes": "家务、清洁、餐饮",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0102",
+      "images": [
+        "https://example.com/images/gloves_2.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "S",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0103",
+      "product_name": "PVC 棉织作业手套 M码",
+      "brand_name": "PVC",
+      "price": 127.05,
+      "material": "纯棉/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "搬运、装配、日常作业",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0103",
+      "images": [
+        "https://example.com/images/gloves_3.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "S",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0104",
+      "product_name": "杜邦 防滑耐磨手套 L码",
+      "brand_name": "杜邦",
+      "price": 12.36,
+      "material": "橡胶涂层",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "CE认证",
+      "applicable_scenes": "机械操作、建筑施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0104",
+      "images": [
+        "https://example.com/images/gloves_4.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "L",
+      "color": "绿色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0105",
+      "product_name": "丁腈 耐高温手套 XL码",
+      "brand_name": "丁腈",
+      "price": 53.91,
+      "material": "芳纶纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "CE认证",
+      "applicable_scenes": "焊接、冶金、厨房",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0105",
+      "images": [
+        "https://example.com/images/gloves_5.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "L",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0106",
+      "product_name": "丁腈 棉织作业手套 XL码",
+      "brand_name": "丁腈",
+      "price": 177.71,
+      "material": "纯棉/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "100副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "搬运、装配、日常作业",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0106",
+      "images": [
+        "https://example.com/images/gloves_6.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "S",
+      "color": "绿色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0107",
+      "product_name": "乳胶 防静电手套 M码",
+      "brand_name": "乳胶",
+      "price": 127.92,
+      "material": "碳纤维/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "无",
+      "applicable_scenes": "电子制造、半导体",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0107",
+      "images": [
+        "https://example.com/images/gloves_7.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "均码",
+      "color": "白色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0108",
+      "product_name": "安思尔 耐高温手套 XL码",
+      "brand_name": "安思尔",
+      "price": 129.34,
+      "material": "芳纶纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "焊接、冶金、厨房",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0108",
+      "images": [
+        "https://example.com/images/gloves_8.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "S",
+      "color": "绿色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0109",
+      "product_name": "丁腈 防寒保暖手套 S码",
+      "brand_name": "丁腈",
+      "price": 102.25,
+      "material": "羊毛/羽绒",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "GB标准",
+      "applicable_scenes": "户外作业、冬季施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0109",
+      "images": [
+        "https://example.com/images/gloves_9.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "均码",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0110",
+      "product_name": "3M 防滑耐磨手套 S码",
+      "brand_name": "3M",
+      "price": 67.51,
+      "material": "橡胶涂层",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "无",
+      "applicable_scenes": "机械操作、建筑施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0110",
+      "images": [
+        "https://example.com/images/gloves_10.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "L",
+      "color": "白色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0111",
+      "product_name": "3M 乳胶防护手套 M码",
+      "brand_name": "3M",
+      "price": 39.34,
+      "material": "天然乳胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "清洁、医疗、实验室",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0111",
+      "images": [
+        "https://example.com/images/gloves_1.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "均码",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0112",
+      "product_name": "乳胶 防滑耐磨手套 XL码",
+      "brand_name": "乳胶",
+      "price": 113.87,
+      "material": "橡胶涂层",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "100副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "机械操作、建筑施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0112",
+      "images": [
+        "https://example.com/images/gloves_2.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "L",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0113",
+      "product_name": "安思尔 防化手套 L码",
+      "brand_name": "安思尔",
+      "price": 46.59,
+      "material": "丁基橡胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "GB标准",
+      "applicable_scenes": "化工、制药、危险品处理",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0113",
+      "images": [
+        "https://example.com/images/gloves_3.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "XL",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0114",
+      "product_name": "安思尔 棉织作业手套 XL码",
+      "brand_name": "安思尔",
+      "price": 69.98,
+      "material": "纯棉/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "CE认证",
+      "applicable_scenes": "搬运、装配、日常作业",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0114",
+      "images": [
+        "https://example.com/images/gloves_4.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "L",
+      "color": "白色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0115",
+      "product_name": "PVC PVC防护手套 M码",
+      "brand_name": "PVC",
+      "price": 18.28,
+      "material": "聚氯乙烯",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "100副",
+      "certifications": "GB标准",
+      "applicable_scenes": "家务、清洁、餐饮",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0115",
+      "images": [
+        "https://example.com/images/gloves_5.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "M",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0116",
+      "product_name": "安思尔 防割手套 M码",
+      "brand_name": "安思尔",
+      "price": 119.42,
+      "material": "高强聚乙烯纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "无",
+      "applicable_scenes": "金属加工、玻璃制造",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0116",
+      "images": [
+        "https://example.com/images/gloves_6.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "均码",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0117",
+      "product_name": "丁腈 一次性丁腈手套 XL码",
+      "brand_name": "丁腈",
+      "price": 113.96,
+      "material": "丁腈橡胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "化工、食品加工、医疗",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0117",
+      "images": [
+        "https://example.com/images/gloves_7.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "XL",
+      "color": "绿色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0118",
+      "product_name": "乳胶 乳胶防护手套 S码",
+      "brand_name": "乳胶",
+      "price": 125.85,
+      "material": "天然乳胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "100副",
+      "certifications": "GB标准",
+      "applicable_scenes": "清洁、医疗、实验室",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0118",
+      "images": [
+        "https://example.com/images/gloves_8.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "均码",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0119",
+      "product_name": "乳胶 棉织作业手套 S码",
+      "brand_name": "乳胶",
+      "price": 153.28,
+      "material": "纯棉/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "搬运、装配、日常作业",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0119",
+      "images": [
+        "https://example.com/images/gloves_9.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "S",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0120",
+      "product_name": "PVC 防割手套 S码",
+      "brand_name": "PVC",
+      "price": 111.65,
+      "material": "高强聚乙烯纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "100副",
+      "certifications": "无",
+      "applicable_scenes": "金属加工、玻璃制造",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0120",
+      "images": [
+        "https://example.com/images/gloves_10.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "均码",
+      "color": "白色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0121",
+      "product_name": "丁腈 PVC防护手套 XL码",
+      "brand_name": "丁腈",
+      "price": 179.11,
+      "material": "聚氯乙烯",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "100副",
+      "certifications": "CE认证",
+      "applicable_scenes": "家务、清洁、餐饮",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0121",
+      "images": [
+        "https://example.com/images/gloves_1.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "均码",
+      "color": "绿色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0122",
+      "product_name": "棉织 防静电手套 M码",
+      "brand_name": "棉织",
+      "price": 21.84,
+      "material": "碳纤维/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "电子制造、半导体",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0122",
+      "images": [
+        "https://example.com/images/gloves_2.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "S",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0123",
+      "product_name": "霍尼韦尔 防割手套 L码",
+      "brand_name": "霍尼韦尔",
+      "price": 137.48,
+      "material": "高强聚乙烯纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "无",
+      "applicable_scenes": "金属加工、玻璃制造",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0123",
+      "images": [
+        "https://example.com/images/gloves_3.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "S",
+      "color": "绿色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0124",
+      "product_name": "乳胶 防寒保暖手套 M码",
+      "brand_name": "乳胶",
+      "price": 126.38,
+      "material": "羊毛/羽绒",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "GB标准",
+      "applicable_scenes": "户外作业、冬季施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0124",
+      "images": [
+        "https://example.com/images/gloves_4.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "均码",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0125",
+      "product_name": "安思尔 防静电手套 M码",
+      "brand_name": "安思尔",
+      "price": 9.2,
+      "material": "碳纤维/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "无",
+      "applicable_scenes": "电子制造、半导体",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0125",
+      "images": [
+        "https://example.com/images/gloves_5.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "M",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0126",
+      "product_name": "3M 乳胶防护手套 M码",
+      "brand_name": "3M",
+      "price": 170.02,
+      "material": "天然乳胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "CE认证",
+      "applicable_scenes": "清洁、医疗、实验室",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0126",
+      "images": [
+        "https://example.com/images/gloves_6.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "L",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0127",
+      "product_name": "棉织 防静电手套 M码",
+      "brand_name": "棉织",
+      "price": 9.9,
+      "material": "碳纤维/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "电子制造、半导体",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0127",
+      "images": [
+        "https://example.com/images/gloves_7.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "S",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0128",
+      "product_name": "3M 防割手套 S码",
+      "brand_name": "3M",
+      "price": 137.63,
+      "material": "高强聚乙烯纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "CE认证",
+      "applicable_scenes": "金属加工、玻璃制造",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0128",
+      "images": [
+        "https://example.com/images/gloves_8.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "L",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0129",
+      "product_name": "PVC 棉织作业手套 S码",
+      "brand_name": "PVC",
+      "price": 148.57,
+      "material": "纯棉/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "搬运、装配、日常作业",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0129",
+      "images": [
+        "https://example.com/images/gloves_9.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "XL",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0130",
+      "product_name": "PVC 一次性丁腈手套 XL码",
+      "brand_name": "PVC",
+      "price": 133.54,
+      "material": "丁腈橡胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "100副",
+      "certifications": "GB标准",
+      "applicable_scenes": "化工、食品加工、医疗",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0130",
+      "images": [
+        "https://example.com/images/gloves_10.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "S",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0131",
+      "product_name": "丁腈 PVC防护手套 M码",
+      "brand_name": "丁腈",
+      "price": 80.97,
+      "material": "聚氯乙烯",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "无",
+      "applicable_scenes": "家务、清洁、餐饮",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0131",
+      "images": [
+        "https://example.com/images/gloves_1.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "M",
+      "color": "白色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0132",
+      "product_name": "霍尼韦尔 防静电手套 M码",
+      "brand_name": "霍尼韦尔",
+      "price": 171.73,
+      "material": "碳纤维/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "GB标准",
+      "applicable_scenes": "电子制造、半导体",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0132",
+      "images": [
+        "https://example.com/images/gloves_2.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "S",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0133",
+      "product_name": "乳胶 防割手套 S码",
+      "brand_name": "乳胶",
+      "price": 13.49,
+      "material": "高强聚乙烯纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "无",
+      "applicable_scenes": "金属加工、玻璃制造",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0133",
+      "images": [
+        "https://example.com/images/gloves_3.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "L",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0134",
+      "product_name": "乳胶 防化手套 XL码",
+      "brand_name": "乳胶",
+      "price": 80.16,
+      "material": "丁基橡胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "无",
+      "applicable_scenes": "化工、制药、危险品处理",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0134",
+      "images": [
+        "https://example.com/images/gloves_4.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "均码",
+      "color": "绿色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0135",
+      "product_name": "棉织 防静电手套 L码",
+      "brand_name": "棉织",
+      "price": 93.44,
+      "material": "碳纤维/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "无",
+      "applicable_scenes": "电子制造、半导体",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0135",
+      "images": [
+        "https://example.com/images/gloves_5.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "M",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0136",
+      "product_name": "杜邦 乳胶防护手套 S码",
+      "brand_name": "杜邦",
+      "price": 124.63,
+      "material": "天然乳胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "无",
+      "applicable_scenes": "清洁、医疗、实验室",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0136",
+      "images": [
+        "https://example.com/images/gloves_6.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "S",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0137",
+      "product_name": "PVC 防寒保暖手套 L码",
+      "brand_name": "PVC",
+      "price": 92.42,
+      "material": "羊毛/羽绒",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "无",
+      "applicable_scenes": "户外作业、冬季施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0137",
+      "images": [
+        "https://example.com/images/gloves_7.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "均码",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0138",
+      "product_name": "3M 棉织作业手套 S码",
+      "brand_name": "3M",
+      "price": 34.42,
+      "material": "纯棉/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "CE认证",
+      "applicable_scenes": "搬运、装配、日常作业",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0138",
+      "images": [
+        "https://example.com/images/gloves_8.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "XL",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0139",
+      "product_name": "安思尔 PVC防护手套 S码",
+      "brand_name": "安思尔",
+      "price": 48.5,
+      "material": "聚氯乙烯",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "CE认证",
+      "applicable_scenes": "家务、清洁、餐饮",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0139",
+      "images": [
+        "https://example.com/images/gloves_9.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "均码",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0140",
+      "product_name": "安思尔 耐高温手套 S码",
+      "brand_name": "安思尔",
+      "price": 164.9,
+      "material": "芳纶纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "GB标准",
+      "applicable_scenes": "焊接、冶金、厨房",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0140",
+      "images": [
+        "https://example.com/images/gloves_10.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "均码",
+      "color": "绿色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0141",
+      "product_name": "3M 防静电手套 XL码",
+      "brand_name": "3M",
+      "price": 90.0,
+      "material": "碳纤维/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "GB标准",
+      "applicable_scenes": "电子制造、半导体",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0141",
+      "images": [
+        "https://example.com/images/gloves_1.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "L",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0142",
+      "product_name": "丁腈 防静电手套 S码",
+      "brand_name": "丁腈",
+      "price": 20.66,
+      "material": "碳纤维/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "CE认证",
+      "applicable_scenes": "电子制造、半导体",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0142",
+      "images": [
+        "https://example.com/images/gloves_2.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "XL",
+      "color": "绿色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0143",
+      "product_name": "安思尔 防静电手套 M码",
+      "brand_name": "安思尔",
+      "price": 58.05,
+      "material": "碳纤维/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "CE认证",
+      "applicable_scenes": "电子制造、半导体",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0143",
+      "images": [
+        "https://example.com/images/gloves_3.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "XL",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0144",
+      "product_name": "杜邦 防静电手套 M码",
+      "brand_name": "杜邦",
+      "price": 91.53,
+      "material": "碳纤维/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "无",
+      "applicable_scenes": "电子制造、半导体",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0144",
+      "images": [
+        "https://example.com/images/gloves_4.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "均码",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0145",
+      "product_name": "杜邦 耐高温手套 L码",
+      "brand_name": "杜邦",
+      "price": 179.62,
+      "material": "芳纶纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "无",
+      "applicable_scenes": "焊接、冶金、厨房",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0145",
+      "images": [
+        "https://example.com/images/gloves_5.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "均码",
+      "color": "绿色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0146",
+      "product_name": "安思尔 棉织作业手套 S码",
+      "brand_name": "安思尔",
+      "price": 89.32,
+      "material": "纯棉/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "搬运、装配、日常作业",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0146",
+      "images": [
+        "https://example.com/images/gloves_6.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "S",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0147",
+      "product_name": "杜邦 耐高温手套 XL码",
+      "brand_name": "杜邦",
+      "price": 89.95,
+      "material": "芳纶纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "CE认证",
+      "applicable_scenes": "焊接、冶金、厨房",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0147",
+      "images": [
+        "https://example.com/images/gloves_7.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "M",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0148",
+      "product_name": "霍尼韦尔 防静电手套 M码",
+      "brand_name": "霍尼韦尔",
+      "price": 143.64,
+      "material": "碳纤维/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "CE认证",
+      "applicable_scenes": "电子制造、半导体",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0148",
+      "images": [
+        "https://example.com/images/gloves_8.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "XL",
+      "color": "绿色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0149",
+      "product_name": "霍尼韦尔 防化手套 L码",
+      "brand_name": "霍尼韦尔",
+      "price": 71.41,
+      "material": "丁基橡胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "GB标准",
+      "applicable_scenes": "化工、制药、危险品处理",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0149",
+      "images": [
+        "https://example.com/images/gloves_9.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "M",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0150",
+      "product_name": "杜邦 防割手套 XL码",
+      "brand_name": "杜邦",
+      "price": 64.26,
+      "material": "高强聚乙烯纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "GB标准",
+      "applicable_scenes": "金属加工、玻璃制造",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0150",
+      "images": [
+        "https://example.com/images/gloves_10.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "均码",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0151",
+      "product_name": "棉织 乳胶防护手套 XL码",
+      "brand_name": "棉织",
+      "price": 36.3,
+      "material": "天然乳胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "无",
+      "applicable_scenes": "清洁、医疗、实验室",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0151",
+      "images": [
+        "https://example.com/images/gloves_1.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "M",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.492101"
+    },
+    {
+      "product_id": "ZK0152",
+      "product_name": "3M 防寒保暖手套 L码",
+      "brand_name": "3M",
+      "price": 133.08,
+      "material": "羊毛/羽绒",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "100副",
+      "certifications": "无",
+      "applicable_scenes": "户外作业、冬季施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0152",
+      "images": [
+        "https://example.com/images/gloves_2.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "M",
+      "color": "绿色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0153",
+      "product_name": "霍尼韦尔 防滑耐磨手套 M码",
+      "brand_name": "霍尼韦尔",
+      "price": 23.85,
+      "material": "橡胶涂层",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "无",
+      "applicable_scenes": "机械操作、建筑施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0153",
+      "images": [
+        "https://example.com/images/gloves_3.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "M",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0154",
+      "product_name": "安思尔 防寒保暖手套 XL码",
+      "brand_name": "安思尔",
+      "price": 73.53,
+      "material": "羊毛/羽绒",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "CE认证",
+      "applicable_scenes": "户外作业、冬季施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0154",
+      "images": [
+        "https://example.com/images/gloves_4.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "M",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0155",
+      "product_name": "棉织 防静电手套 M码",
+      "brand_name": "棉织",
+      "price": 147.04,
+      "material": "碳纤维/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "电子制造、半导体",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0155",
+      "images": [
+        "https://example.com/images/gloves_5.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "M",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0156",
+      "product_name": "3M 一次性丁腈手套 S码",
+      "brand_name": "3M",
+      "price": 87.3,
+      "material": "丁腈橡胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "100副",
+      "certifications": "CE认证",
+      "applicable_scenes": "化工、食品加工、医疗",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0156",
+      "images": [
+        "https://example.com/images/gloves_6.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "L",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0157",
+      "product_name": "乳胶 防割手套 XL码",
+      "brand_name": "乳胶",
+      "price": 81.51,
+      "material": "高强聚乙烯纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "无",
+      "applicable_scenes": "金属加工、玻璃制造",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0157",
+      "images": [
+        "https://example.com/images/gloves_7.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "M",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0158",
+      "product_name": "杜邦 防滑耐磨手套 L码",
+      "brand_name": "杜邦",
+      "price": 113.05,
+      "material": "橡胶涂层",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "100副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "机械操作、建筑施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0158",
+      "images": [
+        "https://example.com/images/gloves_8.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "XL",
+      "color": "绿色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0159",
+      "product_name": "安思尔 防静电手套 M码",
+      "brand_name": "安思尔",
+      "price": 166.1,
+      "material": "碳纤维/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "100副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "电子制造、半导体",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0159",
+      "images": [
+        "https://example.com/images/gloves_9.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "L",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0160",
+      "product_name": "棉织 防割手套 XL码",
+      "brand_name": "棉织",
+      "price": 73.41,
+      "material": "高强聚乙烯纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "无",
+      "applicable_scenes": "金属加工、玻璃制造",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0160",
+      "images": [
+        "https://example.com/images/gloves_10.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "均码",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0161",
+      "product_name": "3M 防静电手套 S码",
+      "brand_name": "3M",
+      "price": 67.02,
+      "material": "碳纤维/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "电子制造、半导体",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0161",
+      "images": [
+        "https://example.com/images/gloves_1.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "L",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0162",
+      "product_name": "乳胶 防寒保暖手套 M码",
+      "brand_name": "乳胶",
+      "price": 35.98,
+      "material": "羊毛/羽绒",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "100副",
+      "certifications": "无",
+      "applicable_scenes": "户外作业、冬季施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0162",
+      "images": [
+        "https://example.com/images/gloves_2.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "均码",
+      "color": "白色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0163",
+      "product_name": "丁腈 棉织作业手套 XL码",
+      "brand_name": "丁腈",
+      "price": 75.0,
+      "material": "纯棉/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "GB标准",
+      "applicable_scenes": "搬运、装配、日常作业",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0163",
+      "images": [
+        "https://example.com/images/gloves_3.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "L",
+      "color": "白色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0164",
+      "product_name": "杜邦 耐高温手套 L码",
+      "brand_name": "杜邦",
+      "price": 151.98,
+      "material": "芳纶纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "GB标准",
+      "applicable_scenes": "焊接、冶金、厨房",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0164",
+      "images": [
+        "https://example.com/images/gloves_4.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "S",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0165",
+      "product_name": "棉织 防化手套 S码",
+      "brand_name": "棉织",
+      "price": 127.83,
+      "material": "丁基橡胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "100副",
+      "certifications": "GB标准",
+      "applicable_scenes": "化工、制药、危险品处理",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0165",
+      "images": [
+        "https://example.com/images/gloves_5.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "XL",
+      "color": "绿色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0166",
+      "product_name": "PVC 防化手套 L码",
+      "brand_name": "PVC",
+      "price": 104.61,
+      "material": "丁基橡胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "无",
+      "applicable_scenes": "化工、制药、危险品处理",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0166",
+      "images": [
+        "https://example.com/images/gloves_6.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "M",
+      "color": "绿色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0167",
+      "product_name": "霍尼韦尔 防寒保暖手套 L码",
+      "brand_name": "霍尼韦尔",
+      "price": 166.07,
+      "material": "羊毛/羽绒",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "CE认证",
+      "applicable_scenes": "户外作业、冬季施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0167",
+      "images": [
+        "https://example.com/images/gloves_7.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "均码",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0168",
+      "product_name": "3M 防割手套 XL码",
+      "brand_name": "3M",
+      "price": 179.44,
+      "material": "高强聚乙烯纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "无",
+      "applicable_scenes": "金属加工、玻璃制造",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0168",
+      "images": [
+        "https://example.com/images/gloves_8.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "M",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0169",
+      "product_name": "安思尔 棉织作业手套 M码",
+      "brand_name": "安思尔",
+      "price": 37.64,
+      "material": "纯棉/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "无",
+      "applicable_scenes": "搬运、装配、日常作业",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0169",
+      "images": [
+        "https://example.com/images/gloves_9.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "S",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0170",
+      "product_name": "乳胶 一次性丁腈手套 XL码",
+      "brand_name": "乳胶",
+      "price": 165.34,
+      "material": "丁腈橡胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "CE认证",
+      "applicable_scenes": "化工、食品加工、医疗",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0170",
+      "images": [
+        "https://example.com/images/gloves_10.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "S",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0171",
+      "product_name": "杜邦 防滑耐磨手套 M码",
+      "brand_name": "杜邦",
+      "price": 166.28,
+      "material": "橡胶涂层",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "无",
+      "applicable_scenes": "机械操作、建筑施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0171",
+      "images": [
+        "https://example.com/images/gloves_1.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "S",
+      "color": "绿色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0172",
+      "product_name": "丁腈 防滑耐磨手套 S码",
+      "brand_name": "丁腈",
+      "price": 77.97,
+      "material": "橡胶涂层",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "GB标准",
+      "applicable_scenes": "机械操作、建筑施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0172",
+      "images": [
+        "https://example.com/images/gloves_2.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "L",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0173",
+      "product_name": "杜邦 棉织作业手套 M码",
+      "brand_name": "杜邦",
+      "price": 40.28,
+      "material": "纯棉/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "CE认证",
+      "applicable_scenes": "搬运、装配、日常作业",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0173",
+      "images": [
+        "https://example.com/images/gloves_3.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "XL",
+      "color": "白色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0174",
+      "product_name": "安思尔 耐高温手套 S码",
+      "brand_name": "安思尔",
+      "price": 79.22,
+      "material": "芳纶纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "CE认证",
+      "applicable_scenes": "焊接、冶金、厨房",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0174",
+      "images": [
+        "https://example.com/images/gloves_4.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "S",
+      "color": "白色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0175",
+      "product_name": "PVC 耐高温手套 L码",
+      "brand_name": "PVC",
+      "price": 110.97,
+      "material": "芳纶纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "无",
+      "applicable_scenes": "焊接、冶金、厨房",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0175",
+      "images": [
+        "https://example.com/images/gloves_5.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "M",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0176",
+      "product_name": "霍尼韦尔 防化手套 XL码",
+      "brand_name": "霍尼韦尔",
+      "price": 160.74,
+      "material": "丁基橡胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "无",
+      "applicable_scenes": "化工、制药、危险品处理",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0176",
+      "images": [
+        "https://example.com/images/gloves_6.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "XL",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0177",
+      "product_name": "PVC PVC防护手套 XL码",
+      "brand_name": "PVC",
+      "price": 16.03,
+      "material": "聚氯乙烯",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "家务、清洁、餐饮",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0177",
+      "images": [
+        "https://example.com/images/gloves_7.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "XL",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0178",
+      "product_name": "PVC 防静电手套 M码",
+      "brand_name": "PVC",
+      "price": 114.88,
+      "material": "碳纤维/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "无",
+      "applicable_scenes": "电子制造、半导体",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0178",
+      "images": [
+        "https://example.com/images/gloves_8.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "均码",
+      "color": "白色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0179",
+      "product_name": "棉织 一次性丁腈手套 L码",
+      "brand_name": "棉织",
+      "price": 81.83,
+      "material": "丁腈橡胶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "化工、食品加工、医疗",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0179",
+      "images": [
+        "https://example.com/images/gloves_9.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "M",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0180",
+      "product_name": "PVC 防滑耐磨手套 XL码",
+      "brand_name": "PVC",
+      "price": 89.8,
+      "material": "橡胶涂层",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "100副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "机械操作、建筑施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0180",
+      "images": [
+        "https://example.com/images/gloves_10.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "均码",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0181",
+      "product_name": "乳胶 PVC防护手套 S码",
+      "brand_name": "乳胶",
+      "price": 135.47,
+      "material": "聚氯乙烯",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "家务、清洁、餐饮",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0181",
+      "images": [
+        "https://example.com/images/gloves_1.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "M",
+      "color": "绿色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0182",
+      "product_name": "丁腈 防割手套 L码",
+      "brand_name": "丁腈",
+      "price": 145.04,
+      "material": "高强聚乙烯纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "无",
+      "applicable_scenes": "金属加工、玻璃制造",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0182",
+      "images": [
+        "https://example.com/images/gloves_2.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "M",
+      "color": "绿色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0183",
+      "product_name": "安思尔 防滑耐磨手套 L码",
+      "brand_name": "安思尔",
+      "price": 80.74,
+      "material": "橡胶涂层",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "GB标准",
+      "applicable_scenes": "机械操作、建筑施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0183",
+      "images": [
+        "https://example.com/images/gloves_3.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "均码",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0184",
+      "product_name": "丁腈 耐高温手套 XL码",
+      "brand_name": "丁腈",
+      "price": 162.47,
+      "material": "芳纶纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "100副",
+      "certifications": "CE认证",
+      "applicable_scenes": "焊接、冶金、厨房",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0184",
+      "images": [
+        "https://example.com/images/gloves_4.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "S",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0185",
+      "product_name": "安思尔 防滑耐磨手套 L码",
+      "brand_name": "安思尔",
+      "price": 161.93,
+      "material": "橡胶涂层",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "100副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "机械操作、建筑施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0185",
+      "images": [
+        "https://example.com/images/gloves_5.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "S",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0186",
+      "product_name": "丁腈 防寒保暖手套 XL码",
+      "brand_name": "丁腈",
+      "price": 167.46,
+      "material": "羊毛/羽绒",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "GB标准",
+      "applicable_scenes": "户外作业、冬季施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0186",
+      "images": [
+        "https://example.com/images/gloves_6.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "M",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0187",
+      "product_name": "霍尼韦尔 防割手套 XL码",
+      "brand_name": "霍尼韦尔",
+      "price": 43.76,
+      "material": "高强聚乙烯纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "GB标准",
+      "applicable_scenes": "金属加工、玻璃制造",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0187",
+      "images": [
+        "https://example.com/images/gloves_7.jpg"
+      ],
+      "protective_level": "3级",
+      "size": "M",
+      "color": "绿色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0188",
+      "product_name": "杜邦 PVC防护手套 XL码",
+      "brand_name": "杜邦",
+      "price": 161.81,
+      "material": "聚氯乙烯",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "100副",
+      "certifications": "无",
+      "applicable_scenes": "家务、清洁、餐饮",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0188",
+      "images": [
+        "https://example.com/images/gloves_8.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "S",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0189",
+      "product_name": "乳胶 棉织作业手套 XL码",
+      "brand_name": "乳胶",
+      "price": 30.46,
+      "material": "纯棉/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "CE认证",
+      "applicable_scenes": "搬运、装配、日常作业",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0189",
+      "images": [
+        "https://example.com/images/gloves_9.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "均码",
+      "color": "绿色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0190",
+      "product_name": "安思尔 棉织作业手套 M码",
+      "brand_name": "安思尔",
+      "price": 143.46,
+      "material": "纯棉/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "GB标准",
+      "applicable_scenes": "搬运、装配、日常作业",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0190",
+      "images": [
+        "https://example.com/images/gloves_10.jpg"
+      ],
+      "protective_level": "1级",
+      "size": "S",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0191",
+      "product_name": "安思尔 耐高温手套 M码",
+      "brand_name": "安思尔",
+      "price": 82.43,
+      "material": "芳纶纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "CE认证",
+      "applicable_scenes": "焊接、冶金、厨房",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0191",
+      "images": [
+        "https://example.com/images/gloves_1.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "L",
+      "color": "白色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0192",
+      "product_name": "乳胶 防滑耐磨手套 L码",
+      "brand_name": "乳胶",
+      "price": 152.19,
+      "material": "橡胶涂层",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "无",
+      "applicable_scenes": "机械操作、建筑施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0192",
+      "images": [
+        "https://example.com/images/gloves_2.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "S",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0193",
+      "product_name": "棉织 防滑耐磨手套 M码",
+      "brand_name": "棉织",
+      "price": 50.73,
+      "material": "橡胶涂层",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "机械操作、建筑施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0193",
+      "images": [
+        "https://example.com/images/gloves_3.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "均码",
+      "color": "白色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0194",
+      "product_name": "PVC PVC防护手套 L码",
+      "brand_name": "PVC",
+      "price": 87.08,
+      "material": "聚氯乙烯",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "无",
+      "applicable_scenes": "家务、清洁、餐饮",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0194",
+      "images": [
+        "https://example.com/images/gloves_4.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "S",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0195",
+      "product_name": "霍尼韦尔 防滑耐磨手套 XL码",
+      "brand_name": "霍尼韦尔",
+      "price": 53.03,
+      "material": "橡胶涂层",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "100副",
+      "certifications": "FDA认证",
+      "applicable_scenes": "机械操作、建筑施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0195",
+      "images": [
+        "https://example.com/images/gloves_5.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "M",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0196",
+      "product_name": "霍尼韦尔 耐高温手套 L码",
+      "brand_name": "霍尼韦尔",
+      "price": 165.46,
+      "material": "芳纶纤维",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "100副",
+      "certifications": "GB标准",
+      "applicable_scenes": "焊接、冶金、厨房",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0196",
+      "images": [
+        "https://example.com/images/gloves_6.jpg"
+      ],
+      "protective_level": "4级",
+      "size": "L",
+      "color": "黑色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0197",
+      "product_name": "乳胶 防静电手套 S码",
+      "brand_name": "乳胶",
+      "price": 69.83,
+      "material": "碳纤维/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "1副",
+      "certifications": "CE认证",
+      "applicable_scenes": "电子制造、半导体",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0197",
+      "images": [
+        "https://example.com/images/gloves_7.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "L",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0198",
+      "product_name": "杜邦 防静电手套 L码",
+      "brand_name": "杜邦",
+      "price": 49.93,
+      "material": "碳纤维/涤纶",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "无",
+      "applicable_scenes": "电子制造、半导体",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0198",
+      "images": [
+        "https://example.com/images/gloves_8.jpg"
+      ],
+      "protective_level": "5级",
+      "size": "S",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0199",
+      "product_name": "棉织 PVC防护手套 S码",
+      "brand_name": "棉织",
+      "price": 53.49,
+      "material": "聚氯乙烯",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "10副",
+      "certifications": "CE认证",
+      "applicable_scenes": "家务、清洁、餐饮",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0199",
+      "images": [
+        "https://example.com/images/gloves_9.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "均码",
+      "color": "黄色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    },
+    {
+      "product_id": "ZK0200",
+      "product_name": "3M 防寒保暖手套 XL码",
+      "brand_name": "3M",
+      "price": 155.06,
+      "material": "羊毛/羽绒",
+      "category": "劳保手套",
+      "supplier": "震坤行平台",
+      "min_order": "50副",
+      "certifications": "GB标准",
+      "applicable_scenes": "户外作业、冬季施工",
+      "product_url": "https://www.zkh360.com/product/detail/ZK0200",
+      "images": [
+        "https://example.com/images/gloves_10.jpg"
+      ],
+      "protective_level": "2级",
+      "size": "L",
+      "color": "蓝色",
+      "scraped_at": "2026-06-27T12:56:01.493107"
+    }
+  ]
+}
