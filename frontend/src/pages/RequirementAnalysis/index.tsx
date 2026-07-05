@@ -4,21 +4,10 @@ import type { ColumnsType } from 'antd/es/table'
 import { useRequirementStore } from '@/stores/useRequirementStore'
 import { useAppStore } from '@/stores/useAppStore'
 import type { RequirementProduct } from '@/types/requirement'
+import { sceneTags, categoryLabels } from '@/constants'
+import { useEffect, useState } from 'react'
 
 const { Title, Paragraph } = Typography
-
-const sceneTags: Record<string, { color: string; label: string }> = {
-  construction: { color: 'blue', label: '建筑工地 / 重体力作业' },
-  welding: { color: 'orange', label: '焊接加工 / 热加工作业' }
-}
-
-const categoryLabels: Record<string, string> = {
-  gloves: '防护手套',
-  helmet: '安全帽',
-  shoes: '防护鞋',
-  clothing: '防护服装',
-  accessories: '防护配件'
-}
 
 interface EditableProduct extends RequirementProduct {
   key: string
@@ -26,8 +15,21 @@ interface EditableProduct extends RequirementProduct {
 }
 
 const RequirementAnalysisPage: React.FC = () => {
-  const { parsedRequirement, selectedProducts, removeProduct, updateProductQuantity } = useRequirementStore()
+  const { parsedRequirement, removeProduct, updateProductQuantity } = useRequirementStore()
   const { setCurrentStep } = useAppStore()
+  const [localProducts, setLocalProducts] = useState<EditableProduct[]>([])
+
+  // Sync from parsedRequirement into local editable state
+  useEffect(() => {
+    if (parsedRequirement && parsedRequirement.products.length > 0) {
+      const items = parsedRequirement.products.map((p, index) => ({
+        ...p,
+        id: `product_${index}`,
+        key: `product_${index}`
+      }))
+      setLocalProducts(items)
+    }
+  }, [parsedRequirement])
 
   if (!parsedRequirement) {
     return (
@@ -50,10 +52,15 @@ const RequirementAnalysisPage: React.FC = () => {
   }
 
   const handleQuantityChange = (id: string, value: number | null) => {
-    updateProductQuantity(id, value || 1)
+    const newQty = value || 1
+    setLocalProducts(prev =>
+      prev.map(p => p.id === id ? { ...p, quantity: newQty } : p)
+    )
+    updateProductQuantity(id, newQty)
   }
 
   const handleRemove = (id: string) => {
+    setLocalProducts(prev => prev.filter(p => p.id !== id))
     removeProduct(id)
   }
 
@@ -95,13 +102,7 @@ const RequirementAnalysisPage: React.FC = () => {
     }
   ]
 
-  const dataSource: EditableProduct[] = selectedProducts.length > 0
-    ? selectedProducts.map(p => ({ ...p, key: p.id }))
-    : parsedRequirement.products.map((p, index) => ({
-        ...p,
-        id: `product_${index}`,
-        key: `product_${index}`
-      }))
+  const dataSource = localProducts
 
   return (
     <div className="requirement-analysis-page">
@@ -129,7 +130,7 @@ const RequirementAnalysisPage: React.FC = () => {
           style={{ marginBottom: 16 }}
         />
 
-        <Space>
+        <Space className="page-actions">
           <Button onClick={handleBack}>返回修改</Button>
           <Button type="primary" onClick={handleConfirm}>
             确认并进入合规校验

@@ -2,7 +2,7 @@ import type { Proposal, ProposalProduct } from '../types/proposal'
 import type { SceneType, ProductCategory } from '../types/requirement'
 import type { Supplier } from '../types/supplier'
 import type { ComplianceStatus } from '../types/compliance'
-import { getProductById } from '../db/database'
+import { getProductById, getNextProposalSequence } from '../db/database'
 
 interface GenerateProposalInput {
   products: { id: string; quantity: number }[]
@@ -68,7 +68,7 @@ export const proposalService = {
       : 0
 
     return {
-      id: `proposal_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+      id: getNextProposalSequence(),
       requirementId: input.requirementId,
       scene: input.scene,
       products: proposalProducts,

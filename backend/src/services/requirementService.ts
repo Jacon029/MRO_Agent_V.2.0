@@ -10,9 +10,27 @@ import { executeTool } from '../tools/toolExecutor'
 import { loadPrompt } from '../prompts/loader'
 
 /**
+ * 非 MRO 输入异常 — 当 AI 判定用户输入不属于 MRO 劳保用品采购时抛出
+ */
+export class NonMROError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'NonMROError'
+  }
+}
+
+/**
  * 生成唯一 ID
  */
 const generateId = () => `req_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
+
+/**
+ * parseAIResponse 的返回类型
+ */
+type ParseResult =
+  | { type: 'non_mro'; message: string }
+  | { type: 'success'; scene: SceneType; products: RequirementProduct[] }
+  | { type: 'error' }
 
 /**
  * System Prompt — 从外部文件加载（缓存避免重复 I/O）
@@ -45,11 +63,13 @@ const SCENE_LABELS: Record<SceneType, string> = {
 
 /**
  * 解析 AI 返回的内容为结构化结果
+ *
+ * 返回值：
+ * - { type: 'non_mro', message } — AI 判定输入不属于 MRO 劳保用品采购
+ * - { type: 'success', scene, products } — 正常解析成功
+ * - { type: 'error' } — 解析失败，需要走降级方案
  */
-function parseAIResponse(content: string): {
-  scene: SceneType | null
-  products: RequirementProduct[]
-} | null {
+function parseAIResponse(content: string): ParseResult {
   console.log('[requirementService] [parseAIResponse] Starting parsing, content length:', content.length)
 
   try {
@@ -57,11 +77,20 @@ function parseAIResponse(content: string): {
     if (!jsonMatch) {
       console.error('[requirementService] [parseAIResponse] No JSON block found in response')
       console.error('[requirementService] [parseAIResponse] First 500 chars:', content.substring(0, 500))
-      return null
+      return { type: 'error' }
     }
 
     console.log('[requirementService] [parseAIResponse] Found JSON block, length:', jsonMatch[0].length)
     const parsed = JSON.parse(jsonMatch[0])
+
+    // 优先检查是否为非 MRO 输入
+    if (parsed.isMRO === false) {
+      console.log('[requirementService] [parseAIResponse] AI determined input is NOT MRO-related')
+      const message = typeof parsed.message === 'string'
+        ? parsed.message
+        : '抱歉，本系统仅支持MRO劳保用品采购需求分析，请输入相关的采购需求'
+      return { type: 'non_mro', message }
+    }
 
     let scene: SceneType | null = null
     if (parsed.scene === 'construction' || parsed.scene === 'welding') {
@@ -82,7 +111,7 @@ function parseAIResponse(content: string): {
 
     if (!Array.isArray(parsed.products)) {
       console.error('[requirementService] [parseAIResponse] products is not an array, type:', typeof parsed.products)
-      return null
+      return { type: 'error' }
     }
 
     console.log('[requirementService] [parseAIResponse] Found', parsed.products.length, 'product items in response')
@@ -114,15 +143,15 @@ function parseAIResponse(content: string): {
 
     if (!scene || products.length === 0) {
       console.error('[requirementService] [parseAIResponse] Parsing failed - scene or products invalid')
-      return null
+      return { type: 'error' }
     }
 
     console.log('[requirementService] [parseAIResponse] Parsing succeeded - scene:', scene, ', products:', products.length)
-    return { scene, products }
+    return { type: 'success', scene, products }
   } catch (error: any) {
     console.error('[requirementService] [parseAIResponse] JSON parsing exception:', error.message)
     console.error('[requirementService] [parseAIResponse] Response snippet:', content.substring(0, 200))
-    return null
+    return { type: 'error' }
   }
 }
 
@@ -261,7 +290,15 @@ export const requirementService = {
       console.log('[requirementService] [analyze] Starting response parsing...')
       const parsed = parseAIResponse(aiResponse.content)
 
-      if (parsed) {
+      if (parsed.type === 'non_mro') {
+        const duration = Date.now() - startTime
+        console.log('[requirementService] [analyze] ===== END (non-MRO detected) =====')
+        console.log('[requirementService] [analyze] Message:', parsed.message)
+        console.log('[requirementService] [analyze] Total duration:', duration, 'ms')
+        throw new NonMROError(parsed.message)
+      }
+
+      if (parsed.type === 'success') {
         const duration = Date.now() - startTime
         console.log('[requirementService] [analyze] ===== END (AI success) =====')
         console.log('[requirementService] [analyze] Result - scene:', parsed.scene, ', products:', parsed.products.length)
@@ -270,7 +307,7 @@ export const requirementService = {
         return {
           id: generateId(),
           rawInput,
-          scene: parsed.scene!,
+          scene: parsed.scene,
           products: parsed.products,
           createdAt: new Date().toISOString()
         }
@@ -280,6 +317,11 @@ export const requirementService = {
       return fallbackAnalyze(rawInput)
 
     } catch (error: any) {
+      // NonMROError 需要向上传播，不走降级方案
+      if (error instanceof NonMROError) {
+        throw error
+      }
+
       const duration = Date.now() - startTime
       console.error('[requirementService] [analyze] ===== END (EXCEPTION) =====')
       console.error('[requirementService] [analyze] Exception caught:', error.message)

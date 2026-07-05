@@ -6,10 +6,10 @@ interface ErrorAlertProps {
   onRetry?: () => void
 }
 
-const ErrorAlert: React.FC<ErrorAlertProps> = ({ 
-  message = '操作失败', 
+const ErrorAlert: React.FC<ErrorAlertProps> = ({
+  message = '操作失败',
   description,
-  onRetry 
+  onRetry
 }) => {
   return (
     <Alert

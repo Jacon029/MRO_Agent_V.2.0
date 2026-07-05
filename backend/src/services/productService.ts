@@ -267,7 +267,7 @@ export const productService = {
       })
 
       scored.sort((a, b) => b.matchScore - a.matchScore)
-      return scored
+      return scored.slice(0, 5)
     }
 
     // 降级：使用原有规则评分
@@ -278,7 +278,7 @@ export const productService = {
     })
 
     scored.sort((a, b) => b.matchScore - a.matchScore)
-    return scored
+    return scored.slice(0, 5)
   },
 
   /**
