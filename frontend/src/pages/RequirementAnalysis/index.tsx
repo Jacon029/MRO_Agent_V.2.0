@@ -1,9 +1,9 @@
-import { Card, Tag, Table, InputNumber, Button, Space, Typography, Alert } from 'antd'
+import { Card, Tag, Table, InputNumber, Button, Space, Typography, Alert, Select, Input } from 'antd'
 import EmptyState from '@/components/EmptyState'
 import type { ColumnsType } from 'antd/es/table'
 import { useRequirementStore } from '@/stores/useRequirementStore'
 import { useAppStore } from '@/stores/useAppStore'
-import type { RequirementProduct } from '@/types/requirement'
+import type { RequirementProduct, ProductCategory } from '@/types/requirement'
 import { sceneTags, categoryLabels } from '@/constants'
 import { useEffect, useState } from 'react'
 
@@ -51,17 +51,33 @@ const RequirementAnalysisPage: React.FC = () => {
     setCurrentStep(1)
   }
 
-  const handleQuantityChange = (id: string, value: number | null) => {
+  const handleQuantityChange = (id: string, index: number, value: number | null) => {
     const newQty = value || 1
     setLocalProducts(prev =>
       prev.map(p => p.id === id ? { ...p, quantity: newQty } : p)
     )
     updateProductQuantity(id, newQty)
+    useRequirementStore.getState().updateRequirementProduct(index, { quantity: newQty })
   }
 
-  const handleRemove = (id: string) => {
+  const handleRemove = (id: string, index: number) => {
     setLocalProducts(prev => prev.filter(p => p.id !== id))
     removeProduct(id)
+    useRequirementStore.getState().removeRequirementProduct(index)
+  }
+
+  const handleCategoryChange = (index: number, value: ProductCategory) => {
+    setLocalProducts(prev =>
+      prev.map((p, i) => i === index ? { ...p, category: value } : p)
+    )
+    useRequirementStore.getState().updateRequirementProduct(index, { category: value })
+  }
+
+  const handleNameChange = (index: number, value: string) => {
+    setLocalProducts(prev =>
+      prev.map((p, i) => i === index ? { ...p, name: value } : p)
+    )
+    useRequirementStore.getState().updateRequirementProduct(index, { name: value })
   }
 
   const columns: ColumnsType<EditableProduct> = [
@@ -69,12 +85,32 @@ const RequirementAnalysisPage: React.FC = () => {
       title: '品类',
       dataIndex: 'category',
       key: 'category',
-      render: (category: string) => <Tag color="cyan">{categoryLabels[category] || category}</Tag>
+      width: 160,
+      render: (category: string, _: EditableProduct, index: number) => (
+        <Select
+          value={category}
+          onChange={(value) => handleCategoryChange(index, value as ProductCategory)}
+          style={{ width: '100%' }}
+          size="small"
+        >
+          {Object.entries(categoryLabels).map(([key, label]) => (
+            <Select.Option key={key} value={key}>{label}</Select.Option>
+          ))}
+        </Select>
+      )
     },
     {
       title: '产品名称',
       dataIndex: 'name',
-      key: 'name'
+      key: 'name',
+      render: (name: string, _: EditableProduct, index: number) => (
+        <Input
+          value={name}
+          onChange={(e) => handleNameChange(index, e.target.value)}
+          size="small"
+          style={{ width: '100%' }}
+        />
+      )
     },
     {
       title: '数量',
@@ -86,7 +122,7 @@ const RequirementAnalysisPage: React.FC = () => {
           min={1}
           max={9999}
           value={quantity}
-          onChange={(value) => handleQuantityChange(record.id, value)}
+          onChange={(value) => handleQuantityChange(record.id, index, value)}
         />
       )
     },
@@ -94,8 +130,8 @@ const RequirementAnalysisPage: React.FC = () => {
       title: '操作',
       key: 'action',
       width: 100,
-      render: (_: unknown, record: EditableProduct) => (
-        <Button type="link" danger onClick={() => handleRemove(record.id)}>
+      render: (_: unknown, record: EditableProduct, index: number) => (
+        <Button type="link" danger onClick={() => handleRemove(record.id, index)}>
           删除
         </Button>
       )

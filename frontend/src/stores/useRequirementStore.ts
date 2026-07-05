@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { ParsedRequirement } from '@/types/requirement'
+import type { ParsedRequirement, RequirementProduct, ProductCategory } from '@/types/requirement'
 import type { Product } from '@/types/product'
 
 interface SelectedProduct extends Product {
@@ -16,6 +16,8 @@ interface RequirementState {
   addProduct: (product: Product, quantity: number) => void
   removeProduct: (productId: string) => void
   updateProductQuantity: (productId: string, quantity: number) => void
+  updateRequirementProduct: (index: number, updates: Partial<RequirementProduct>) => void
+  removeRequirementProduct: (index: number) => void
   reset: () => void
 }
 
@@ -37,6 +39,19 @@ export const useRequirementStore = create<RequirementState>((set) => ({
       p.id === id ? { ...p, quantity } : p
     )
   })),
+  updateRequirementProduct: (index, updates) => set((state) => {
+    if (!state.parsedRequirement) return state
+    const products = [...state.parsedRequirement.products]
+    if (index >= 0 && index < products.length) {
+      products[index] = { ...products[index], ...updates }
+    }
+    return { parsedRequirement: { ...state.parsedRequirement, products } }
+  }),
+  removeRequirementProduct: (index) => set((state) => {
+    if (!state.parsedRequirement) return state
+    const products = state.parsedRequirement.products.filter((_, i) => i !== index)
+    return { parsedRequirement: { ...state.parsedRequirement, products } }
+  }),
   reset: () => set({
     rawInput: '',
     parsedRequirement: null,

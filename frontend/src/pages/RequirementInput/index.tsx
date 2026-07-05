@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Input, Button, Card, Tag, Space, Typography } from 'antd'
+import { Input, Button, Card, Tag, Space, Typography, Modal } from 'antd'
 import { useRequirementStore } from '@/stores/useRequirementStore'
 import { useAppStore } from '@/stores/useAppStore'
 import { requirementService } from '@/services/requirementService'
@@ -18,6 +18,10 @@ const RequirementInputPage: React.FC = () => {
   const { rawInput, setRawInput, setParsedRequirement } = useRequirementStore()
   const { setCurrentStep, setLoading, setError, isLoading } = useAppStore()
   const [localInput, setLocalInput] = useState(rawInput)
+  const [nonMROModal, setNonMROModal] = useState<{ visible: boolean; message: string }>({
+    visible: false,
+    message: ''
+  })
 
   const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setLocalInput(e.target.value)
@@ -50,7 +54,14 @@ const RequirementInputPage: React.FC = () => {
         setLoading(false)
       }
     } catch (err: any) {
-      setError(err.message || '分析失败，请重试')
+      // 检查是否为非 MRO 输入
+      const errorCode = err?.response?.data?.error?.code
+      const errorMessage = err?.response?.data?.error?.message
+      if (errorCode === 'NON_MRO') {
+        setNonMROModal({ visible: true, message: errorMessage || '抱歉，本系统仅支持MRO劳保用品采购需求分析，请输入相关的采购需求' })
+      } else {
+        setError(errorMessage || err.message || '分析失败，请重试')
+      }
       setLoading(false)
     }
   }
@@ -96,6 +107,16 @@ const RequirementInputPage: React.FC = () => {
           </div>
         </div>
       </Card>
+
+      <Modal
+        title="提示"
+        open={nonMROModal.visible}
+        onOk={() => setNonMROModal({ visible: false, message: '' })}
+        onCancel={() => setNonMROModal({ visible: false, message: '' })}
+        okText="我知道了"
+      >
+        <p>{nonMROModal.message}</p>
+      </Modal>
     </div>
   )
 }
