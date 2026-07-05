@@ -1,6 +1,6 @@
 import type { ApiResponse, AnalyzeRequirementRequest, AnalyzeRequirementResponse } from '../types/api'
 import type { ParsedRequirement } from '../types/requirement'
-import { requirementService } from '../services/requirementService'
+import { requirementService, NonMROError } from '../services/requirementService'
 import { logger } from '../utils/logger'
 import { classifyInput, getRejectionResponse } from '../utils/validators'
 
@@ -64,6 +64,25 @@ export const requirementRoutes = (router: any) => {
 
       res.json(response)
     } catch (error: any) {
+      // 非 MRO 输入 — 返回特定错误码供前端展示
+      if (error instanceof NonMROError) {
+        const duration = Date.now() - startTime
+        logger.access('需求分析请求 - 非MRO输入', {
+          ip: clientIp,
+          input: req.body?.rawInput?.substring(0, 200),
+          duration
+        })
+        const response: ApiResponse<null> = {
+          success: false,
+          error: {
+            code: 'NON_MRO',
+            message: error.message
+          },
+          timestamp: new Date().toISOString()
+        }
+        return res.status(400).json(response)
+      }
+
       const duration = Date.now() - startTime
       logger.error('需求分析失败', {
         error: error.message,

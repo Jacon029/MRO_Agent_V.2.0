@@ -261,3 +261,34 @@ export function getStats(): { products: number; suppliers: number; rules: number
     rules: (db.prepare('SELECT COUNT(*) as c FROM compliance_rules').get() as any).c
   }
 }
+
+// ============================================
+// 方案流水号
+// ============================================
+
+/**
+ * 获取下一个方案编号，格式：PR-YYYYMMDD-XXX
+ * 同一日期内从 001 开始依次递增
+ */
+export function getNextProposalSequence(): string {
+  const today = new Date()
+  const y = today.getFullYear()
+  const m = String(today.getMonth() + 1).padStart(2, '0')
+  const d = String(today.getDate()).padStart(2, '0')
+  const dateStr = `${y}${m}${d}`
+
+  const db = getDb()
+  const row = db.prepare(
+    'SELECT last_seq FROM proposal_sequences WHERE date = ?'
+  ).get(dateStr) as { last_seq: number } | undefined
+
+  const nextSeq = row ? row.last_seq + 1 : 1
+
+  if (row) {
+    db.prepare('UPDATE proposal_sequences SET last_seq = ? WHERE date = ?').run(nextSeq, dateStr)
+  } else {
+    db.prepare('INSERT INTO proposal_sequences (date, last_seq) VALUES (?, ?)').run(dateStr, nextSeq)
+  }
+
+  return `PR-${dateStr}-${String(nextSeq).padStart(3, '0')}`
+}

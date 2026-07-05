@@ -3,35 +3,12 @@ import { useProposalStore } from '@/stores/useProposalStore'
 import { useRequirementStore } from '@/stores/useRequirementStore'
 import { useAppStore } from '@/stores/useAppStore'
 import type { ProposalProduct } from '@/types/proposal'
+import type { ComplianceStatus } from '@/types/compliance'
 import { formatCurrency, formatDate } from '@/utils/format'
+import { categoryLabels, sceneTags, statusConfig } from '@/constants'
 import EmptyState from '@/components/EmptyState'
 
 const { Title } = Typography
-
-const categoryLabels: Record<string, string> = {
-  gloves: '防护手套',
-  helmet: '安全帽',
-  shoes: '防护鞋',
-  clothing: '防护服装',
-  accessories: '防护配件'
-}
-
-const sceneTags: Record<string, string> = {
-  construction: '建筑工地 / 重体力作业',
-  welding: '焊接加工 / 热加工作业'
-}
-
-const statusColors: Record<string, string> = {
-  pass: 'green',
-  warning: 'orange',
-  fail: 'red'
-}
-
-const statusLabels: Record<string, string> = {
-  pass: '合规',
-  warning: '待确认',
-  fail: '不合规'
-}
 
 const ProposalOverviewPage: React.FC = () => {
   const { proposal } = useProposalStore()
@@ -96,11 +73,14 @@ const ProposalOverviewPage: React.FC = () => {
       dataIndex: 'complianceStatus',
       key: 'complianceStatus',
       align: 'center' as const,
-      render: (status: string) => (
-        <Tag color={statusColors[status] || 'default'}>
-          {statusLabels[status] || status}
-        </Tag>
-      )
+      render: (status: string) => {
+        const s = status as ComplianceStatus
+        return (
+          <Tag color={statusConfig[s]?.color || 'default'}>
+            {statusConfig[s]?.label || status}
+          </Tag>
+        )
+      }
     }
   ]
 
@@ -130,7 +110,7 @@ const ProposalOverviewPage: React.FC = () => {
 
         <div style={{ marginBottom: 24 }}>
           <Alert
-            message={`应用场景：${sceneTags[proposal.scene] || proposal.scene}`}
+            message={`应用场景：${sceneTags[proposal.scene]?.label || proposal.scene}`}
             type="info"
             showIcon
           />
@@ -222,7 +202,7 @@ const ProposalOverviewPage: React.FC = () => {
           />
         )}
 
-        <Space style={{ marginTop: 24 }}>
+        <Space className="page-actions">
           <Button onClick={handleBack}>返回修改</Button>
           <Button type="primary" onClick={handleRestart}>
             重新开始

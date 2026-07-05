@@ -1,4 +1,4 @@
-import { Card, Tag, Button, Space, Typography, Row, Col, Checkbox, InputNumber, Alert, Drawer, List, Spin } from 'antd'
+import { Card, Tag, Button, Space, Typography, Row, Col, Alert, Drawer, List, Spin } from 'antd'
 import { useRequirementStore } from '@/stores/useRequirementStore'
 import { useProposalStore } from '@/stores/useProposalStore'
 import { useAppStore } from '@/stores/useAppStore'
@@ -6,25 +6,13 @@ import { proposalService } from '@/services/proposalService'
 import type { RecommendedProduct } from '@/services/types'
 import { useProductRecommend } from '@/hooks/useProductRecommend'
 import { priceComparisonService, CompareResult } from '@/services/priceComparisonService'
-import { formatCurrency } from '@/utils/format'
+import { categoryLabels, sceneTags } from '@/constants'
 import LoadingSpinner from '@/components/LoadingSpinner'
 import EmptyState from '@/components/EmptyState'
+import ProductCard from '@/components/ProductCard'
 import { useEffect, useState } from 'react'
 
-const { Title, Paragraph } = Typography
-
-const categoryLabels: Record<string, string> = {
-  gloves: '防护手套',
-  helmet: '安全帽',
-  shoes: '防护鞋',
-  clothing: '防护服装',
-  accessories: '防护配件'
-}
-
-const sceneTags: Record<string, string> = {
-  construction: '建筑工地 / 重体力作业',
-  welding: '焊接加工 / 热加工作业'
-}
+const { Title } = Typography
 
 interface SelectedProduct extends RecommendedProduct {
   quantity: number
@@ -56,12 +44,6 @@ const ProductRecommendPage: React.FC = () => {
     const categories = parsedRequirement.products.map(p => p.category)
     const uniqueCategories = [...new Set(categories)]
 
-    const defaultQuantities: Record<string, number> = {}
-    parsedRequirement.products.forEach(p => {
-      defaultQuantities[p.name] = p.quantity
-    })
-    setQuantities(defaultQuantities)
-
     const success = await getRecommended(uniqueCategories as any, parsedRequirement.scene)
     if (!success && productError) {
       setError(productError)
@@ -80,7 +62,9 @@ const ProductRecommendPage: React.FC = () => {
     const product = products.find(p => p.id === productId)
     if (product) {
       if (checked) {
-        setSelectedProducts(prev => [...prev, { ...product, quantity: quantities[product.name] || 1 }])
+        // Use productId-based quantity if available, otherwise use parsed requirement default or 1
+        const defaultQty = parsedRequirement?.products.find(p => p.name === product.name)?.quantity || 1
+        setSelectedProducts(prev => [...prev, { ...product, quantity: quantities[productId] || defaultQty }])
       } else {
         setSelectedProducts(prev => prev.filter(p => p.id !== productId))
       }
@@ -88,7 +72,7 @@ const ProductRecommendPage: React.FC = () => {
   }
 
   const handleQuantityChange = (productId: string, quantity: number) => {
-    setQuantities(prev => ({ ...prev, quantity: quantity }))
+    setQuantities(prev => ({ ...prev, [productId]: quantity }))
     setSelectedProducts(prev =>
       prev.map(p => p.id === productId ? { ...p, quantity } : p)
     )
@@ -177,7 +161,7 @@ const ProductRecommendPage: React.FC = () => {
         <Title level={4}>产品推荐</Title>
 
         <Alert
-          message={`应用场景：${sceneTags[parsedRequirement.scene] || parsedRequirement.scene}`}
+          message={`应用场景：${sceneTags[parsedRequirement.scene]?.label || parsedRequirement.scene}`}
           description={`已为您推荐 ${products.length} 款符合该场景的产品`}
           type="info"
           showIcon
@@ -194,90 +178,28 @@ const ProductRecommendPage: React.FC = () => {
                 <Row gutter={[16, 16]}>
                   {categoryProducts.map(product => (
                     <Col xs={24} sm={12} md={8} key={product.id}>
-                      <Card
-                        hoverable
-                        style={{
-                          borderColor: selectedIds.has(product.id) ? '#1890ff' : undefined,
-                          borderWidth: selectedIds.has(product.id) ? 2 : 1
-                        }}
-                        cover={
-                          <div style={{ padding: 16, textAlign: 'center', background: '#f5f5f5' }}>
-                            <Tag color="cyan" style={{ fontSize: 12 }}>{categoryLabels[product.category]}</Tag>
-                            <Title level={5} style={{ margin: '8px 0' }}>{product.name}</Title>
-                          </div>
-                        }
-                        actions={[
-                          <Checkbox
-                            key="select"
-                            checked={selectedIds.has(product.id)}
-                            onChange={e => handleSelect(product.id, e.target.checked)}
-                          >
-                            选择
-                          </Checkbox>,
-                          <Button
-                            key="compare"
-                            type="link"
-                            size="small"
-                            onClick={() => handleCompare(product.name, product.category)}
-                          >
-                            比价
-                          </Button>
-                        ]}
-                      >
-                        <Paragraph type="secondary" ellipsis={{ rows: 2 }}>
-                          {product.description}
-                        </Paragraph>
-                        <div style={{ marginBottom: 8 }}>
-                          <strong>价格：</strong>
-                          <span style={{ color: '#f5222d', fontSize: 18, fontWeight: 'bold' }}>
-                            {formatCurrency(product.price)}
-                          </span>
-                        </div>
-                        <div style={{ marginBottom: 8 }}>
-                          <strong>供应商：</strong>
-                          <span>{product.supplier?.name || '-'}</span>
-                          {product.supplier?.rating && (
-                            <Tag color="gold" style={{ marginLeft: 8 }}>
-                              ⭐ {product.supplier.rating}
-                            </Tag>
-                          )}
-                        </div>
-                        <div style={{ marginBottom: 8 }}>
-                          {product.certifications?.map(cert => (
-                            <Tag key={cert} color="green" style={{ marginBottom: 4 }}>{cert}</Tag>
-                          ))}
-                        </div>
-                        <div>
-                          {product.matchReasons?.map((reason, index) => (
-                            <Tag key={index} color="blue" style={{ marginBottom: 4 }}>{reason}</Tag>
-                          ))}
-                        </div>
-                        {selectedIds.has(product.id) && (
-                          <div style={{ marginTop: 8 }}>
-                            <span>数量：</span>
-                            <InputNumber
-                              min={1}
-                              max={9999}
-                              value={quantities[product.name] || 1}
-                              onChange={value => handleQuantityChange(product.id, value || 1)}
-                            />
-                          </div>
-                        )}
-                      </Card>
+                      <ProductCard
+                        product={product}
+                        selected={selectedIds.has(product.id)}
+                        quantity={quantities[product.id] || 1}
+                        onSelect={handleSelect}
+                        onQuantityChange={handleQuantityChange}
+                        onCompare={(name, cat) => handleCompare(name, cat)}
+                      />
                     </Col>
                   ))}
                 </Row>
               </div>
             ))}
 
-            <div style={{ marginTop: 24, padding: 16, background: '#f6ffed', borderRadius: 8 }}>
+            <div className="summary-bar">
               <Space size="large">
                 <span>已选择：<strong>{selectedProducts.length}</strong> 款产品</span>
                 <span>预计总价：<strong style={{ color: '#f5222d', fontSize: 18 }}>¥{selectedProducts.reduce((sum, p) => sum + p.price * p.quantity, 0)}</strong></span>
               </Space>
             </div>
 
-            <Space style={{ marginTop: 24 }}>
+            <Space className="page-actions">
               <Button onClick={handleBack}>返回</Button>
               <Button type="primary" onClick={handleContinue} disabled={selectedProducts.length === 0}>
                 生成采购方案

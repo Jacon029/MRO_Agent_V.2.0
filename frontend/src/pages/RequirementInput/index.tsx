@@ -3,6 +3,7 @@ import { Input, Button, Card, Tag, Space, Typography } from 'antd'
 import { useRequirementStore } from '@/stores/useRequirementStore'
 import { useAppStore } from '@/stores/useAppStore'
 import { requirementService } from '@/services/requirementService'
+import { sceneTags } from '@/constants'
 
 const { TextArea } = Input
 const { Title, Paragraph } = Typography
@@ -12,11 +13,6 @@ const examples = [
   { text: '焊接车间有20个焊工，要配焊接防护用品', scene: 'welding' },
   { text: '需要采购100副防割手套和50顶安全帽', scene: 'construction' },
 ]
-
-const sceneTags: Record<string, string> = {
-  construction: '建筑工地',
-  welding: '焊接加工'
-}
 
 const RequirementInputPage: React.FC = () => {
   const { rawInput, setRawInput, setParsedRequirement } = useRequirementStore()
@@ -91,9 +87,9 @@ const RequirementInputPage: React.FC = () => {
                 key={index} 
                 onClick={() => handleExampleClick(example.text)}
                 style={{ cursor: 'pointer', padding: '8px 12px' }}
-                color={example.scene === 'construction' ? 'blue' : 'orange'}
+                color={sceneTags[example.scene]?.color || 'blue'}
               >
-                <span>{sceneTags[example.scene]}</span>
+                <span>{sceneTags[example.scene]?.label || example.scene}</span>
                 <span style={{ marginLeft: 8, opacity: 0.8 }}>{example.text}</span>
               </Tag>
             ))}

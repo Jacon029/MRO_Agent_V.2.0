@@ -1,0 +1,62 @@
+/* ============================================
+   Shared Page Layout Classes
+   ============================================ */
+
+/* ─── Glass card override ─────────────────── */
+.glass-card {
+  background: var(--bg-card) !important;
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  transition: var(--transition-theme);
+}
+
+/* ─── Scene info alert spacing ────────────── */
+.page-scene-alert {
+  margin-bottom: 16px;
+}
+
+/* ─── Action bar (Back / Next buttons) ────── */
+.page-actions {
+  margin-top: 24px;
+  display: flex;
+  gap: 12px;
+}
+
+/* ─── Stats row (flex wrap) ───────────────── */
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+/* ─── Price text ──────────────────────────── */
+.price-text {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-error);
+}
+
+/* ─── Compliance rate text colors ─────────── */
+.compliance-text--pass {
+  color: var(--color-success);
+}
+.compliance-text--warning {
+  color: var(--color-warning);
+}
+.compliance-text--fail {
+  color: var(--color-error);
+}
+
+/* ─── Summary bar (product selection) ─────── */
+.summary-bar {
+  margin-top: 24px;
+  padding: 16px;
+  background: var(--bg-card);
+  border-radius: 8px;
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(var(--glass-blur));
+  transition: var(--transition-theme);
+}

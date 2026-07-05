@@ -55,3 +55,9 @@ CREATE INDEX IF NOT EXISTS idx_products_category ON products(category);
 CREATE INDEX IF NOT EXISTS idx_products_supplier ON products(supplier_id);
 CREATE INDEX IF NOT EXISTS idx_compliance_rules_category ON compliance_rules(category);
 CREATE INDEX IF NOT EXISTS idx_suppliers_rating ON suppliers(rating DESC);
+
+-- 方案流水号表（按日期递增）
+CREATE TABLE IF NOT EXISTS proposal_sequences (
+    date        TEXT PRIMARY KEY,  -- 'YYYYMMDD'
+    last_seq    INTEGER NOT NULL DEFAULT 0
+);

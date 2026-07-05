@@ -5,31 +5,13 @@ import { useProposalStore } from '@/stores/useProposalStore'
 import { useAppStore } from '@/stores/useAppStore'
 import type { ComplianceStatus, ComplianceResult } from '@/types/compliance'
 import { useComplianceCheck } from '@/hooks/useComplianceCheck'
+import { sceneTags, categoryLabels, statusConfig } from '@/constants'
 import LoadingSpinner from '@/components/LoadingSpinner'
 import ErrorAlert from '@/components/ErrorAlert'
 import EmptyState from '@/components/EmptyState'
 import { useEffect } from 'react'
 
 const { Title } = Typography
-
-const sceneTags: Record<string, { color: string; label: string }> = {
-  construction: { color: 'blue', label: '建筑工地 / 重体力作业' },
-  welding: { color: 'orange', label: '焊接加工 / 热加工作业' }
-}
-
-const categoryLabels: Record<string, string> = {
-  gloves: '防护手套',
-  helmet: '安全帽',
-  shoes: '防护鞋',
-  clothing: '防护服装',
-  accessories: '防护配件'
-}
-
-const statusConfig: Record<ComplianceStatus, { color: string; label: string; icon: string }> = {
-  pass: { color: 'success', label: '合规', icon: '✅' },
-  warning: { color: 'warning', label: '需确认', icon: '⚠️' },
-  fail: { color: 'error', label: '不合规', icon: '❌' }
-}
 
 const ComplianceCheckPage: React.FC = () => {
   const { parsedRequirement } = useRequirementStore()
@@ -105,7 +87,7 @@ const ComplianceCheckPage: React.FC = () => {
       width: 100,
       render: (status: ComplianceStatus) => (
         <Tag color={statusConfig[status].color}>
-          {statusConfig[status].icon} {statusConfig[status].label}
+          {statusConfig[status].label}
         </Tag>
       )
     },
@@ -126,7 +108,7 @@ const ComplianceCheckPage: React.FC = () => {
           message={`应用场景：${sceneTags[parsedRequirement.scene]?.label || parsedRequirement.scene}`}
           type="info"
           showIcon
-          style={{ marginBottom: 16 }}
+          className="page-scene-alert"
         />
 
         {checking ? (
@@ -170,7 +152,7 @@ const ComplianceCheckPage: React.FC = () => {
                 }
                 extra={
                   <Tag color={statusConfig[result.status].color} style={{ fontSize: 14 }}>
-                    {statusConfig[result.status].icon} {statusConfig[result.status].label}
+                    {statusConfig[result.status].label}
                   </Tag>
                 }
                 style={{ marginBottom: 16 }}
@@ -185,7 +167,7 @@ const ComplianceCheckPage: React.FC = () => {
               </Card>
             ))}
 
-            <Space>
+            <Space className="page-actions">
               <Button onClick={handleBack}>返回修改</Button>
               <Button type="primary" onClick={handleContinue} disabled={failCount > 0}>
                 确认并查看推荐产品

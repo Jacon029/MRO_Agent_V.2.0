@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react'
-import { Input, Button, Card, List, Typography, Space, Collapse, Tag, Spin, Alert } from 'antd'
-import { UserOutlined, RobotOutlined, ToolOutlined, LoadingOutlined, BulbOutlined } from '@ant-design/icons'
+import { Input, Button, Card, List, Typography, Space, Collapse, Tag, Alert } from 'antd'
+import { UserOutlined, RobotOutlined, ToolOutlined, BulbOutlined } from '@ant-design/icons'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { agentService } from '@/services/agentService'
@@ -229,10 +229,10 @@ const AgentChatPage: React.FC = () => {
           padding: '0 8px'
         }}>
           {messages.length === 0 ? (
-            <div style={{ textAlign: 'center', paddingTop: 120, color: '#bbb' }}>
-              <RobotOutlined style={{ fontSize: 56, marginBottom: 16, color: '#d9d9d9' }} />
-              <p style={{ fontSize: 15, color: '#999' }}>开始对话吧！有什么可以帮助您的？</p>
-              <p style={{ fontSize: 12, color: '#ccc' }}>
+            <div style={{ textAlign: 'center', paddingTop: 120 }}>
+              <RobotOutlined style={{ fontSize: 56, marginBottom: 16, opacity: 0.3 }} />
+              <p style={{ fontSize: 15, opacity: 0.5 }}>开始对话吧！有什么可以帮助您的？</p>
+              <p style={{ fontSize: 12, opacity: 0.3 }}>
                 试试输入: "帮我找建筑工地用的安全帽和手套"
               </p>
             </div>
@@ -253,11 +253,8 @@ const AgentChatPage: React.FC = () => {
                       <div style={{ flex: 1 }}>
                         <Card
                           size="small"
+                          className={message.role === 'user' ? 'chat-bubble--user' : 'chat-bubble--assistant'}
                           styles={{ body: { padding: '8px 12px' } }}
-                          style={{
-                            backgroundColor: message.role === 'user' ? '#1890ff' : '#fafafa',
-                            borderColor: message.role === 'user' ? '#1890ff' : '#e8e8e8'
-                          }}
                         >
                           <div className={`chat-markdown ${message.role === 'user' ? 'chat-markdown--user' : 'chat-markdown--assistant'}`}>
                             <ReactMarkdown remarkPlugins={[remarkGfm]}>
@@ -290,11 +287,13 @@ const AgentChatPage: React.FC = () => {
             />
           )}
           {isLoading && (
-            <div style={{ textAlign: 'center', padding: 20 }}>
-              <Spin indicator={<LoadingOutlined style={{ fontSize: 22 }} spin />} />
-              <Text type="secondary" style={{ marginLeft: 10 }}>
-                AI 正在分析...
-              </Text>
+            <div className="chat-typing-indicator">
+              <div className="dots">
+                <span className="dot" />
+                <span className="dot" />
+                <span className="dot" />
+              </div>
+              <Text className="typing-text">AI 正在思考...</Text>
             </div>
           )}
           <div ref={messagesEndRef} />
