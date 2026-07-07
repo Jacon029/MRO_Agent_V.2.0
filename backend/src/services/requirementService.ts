@@ -3,7 +3,7 @@
  * AI 通过调用工具查询产品和供应商信息，生成结构化的需求分析结果
  */
 
-import type { ParsedRequirement, SceneType, RequirementProduct, ProductCategory } from '../types/requirement'
+import type { ParsedRequirement, SceneType, RequirementProduct, ProductCategory, QuantitySource } from '../types/requirement'
 import { aiService, Message } from './aiService'
 import { tools } from '../tools/toolDefinitions'
 import { executeTool } from '../tools/toolExecutor'
@@ -59,6 +59,37 @@ const SCENE_KEYWORDS: Record<string, SceneType> = {
 const SCENE_LABELS: Record<SceneType, string> = {
   construction: '建筑工地/重体力作业',
   welding: '焊接/热加工作业'
+}
+
+/**
+ * 规范化产品数量元数据 — 确保 quantitySource / quantityConfirmed 始终有合法值
+ * 向后兼容：旧数据缺少新字段时自动补全
+ */
+function normalizeProductQuantity(item: any): RequirementProduct {
+  const validSources: QuantitySource[] = ['explicit', 'inferred', 'fallback', 'unknown']
+  const source: QuantitySource = validSources.includes(item.quantitySource)
+    ? item.quantitySource
+    : (typeof item.quantity === 'number' && item.quantity > 0 ? 'explicit' : 'unknown')
+
+  const quantity = typeof item.quantity === 'number' && item.quantity >= 0
+    ? item.quantity
+    : 0
+
+  return {
+    category: item.category,
+    name: item.name,
+    quantity,
+    specifications: item.specifications,
+    quantitySource: source,
+    quantityInferenceReason: typeof item.quantityInferenceReason === 'string'
+      ? item.quantityInferenceReason
+      : typeof item.quantity_inference_reason === 'string'
+        ? item.quantity_inference_reason
+        : undefined,
+    quantityConfirmed: typeof item.quantityConfirmed === 'boolean'
+      ? item.quantityConfirmed
+      : (source === 'explicit'),
+  }
 }
 
 /**
@@ -129,9 +160,9 @@ function parseAIResponse(content: string): ParseResult {
         continue
       }
 
-      const quantity = typeof item.quantity === 'number' ? item.quantity : 1
-      products.push({ category: item.category, name: item.name, quantity })
-      console.log('[requirementService] [parseAIResponse] Added product:', item.name, '-', item.category, 'x', quantity)
+      const product = normalizeProductQuantity(item)
+      products.push(product)
+      console.log('[requirementService] [parseAIResponse] Added product:', product.name, '-', product.category, 'x', product.quantity, 'source:', product.quantitySource)
     }
 
     if (!scene) {
@@ -156,7 +187,26 @@ function parseAIResponse(content: string): ParseResult {
 }
 
 /**
+ * 尝试从输入中提取针对特定产品的数量
+ */
+function extractPerProductQuantity(rawInput: string, productKeyword: string): number | null {
+  const patterns = [
+    new RegExp(`(\\d+)\\s*(个|顶|副|双|套|件|只)?\\s*${productKeyword}`),
+    new RegExp(`${productKeyword}\\s*(\\d+)\\s*(个|顶|副|双|套|件|只)?`),
+  ]
+  for (const p of patterns) {
+    const m = rawInput.match(p)
+    if (m) {
+      const qty = parseInt(m[1])
+      if (qty > 0) return qty
+    }
+  }
+  return null
+}
+
+/**
  * 使用关键词匹配的降级方案
+ * 多模式正则提取 + 不再静默默认 50
  */
 function fallbackAnalyze(rawInput: string): ParsedRequirement {
   console.log('[requirementService] [fallbackAnalyze] ===== START =====')
@@ -178,61 +228,120 @@ function fallbackAnalyze(rawInput: string): ParsedRequirement {
 
   console.log('[requirementService] [fallbackAnalyze] Detected scene:', scene, '(keyword:', matchedKeyword || 'default', ')')
 
-  const quantityMatch = rawInput.match(/(\d+)\s*(副|个|顶|双|套|名|人)/)
-  const quantity = quantityMatch ? parseInt(quantityMatch[1]) : 50
-  console.log('[requirementService] [fallbackAnalyze] Extracted quantity:', quantity, '(matched:', quantityMatch?.[0] || 'default 50', ')')
+  // 多模式依次尝试提取全局数量
+  const patterns = [
+    /(\d+)\s*(副|顶|双|套|件|条|只|张)/,          // 数字 + 产品量词（精确）
+    /(\d+)\s*(个|位|名)\s*(工人|焊工|员工|师傅)/,  // 数字 + 人（推断）
+    /(\d+)\s*(工人|焊工|员工)/,                     // 数字 + 工种简称（推断）
+    /(\d+)\s*(名|人|位)/,                           // 数字 + 人称（推断）
+  ]
+  let globalQuantity: number | null = null
+  let globalSource: QuantitySource = 'unknown'
+
+  for (const pattern of patterns) {
+    const m = rawInput.match(pattern)
+    if (m) {
+      globalQuantity = parseInt(m[1])
+      // 匹配到的是人数而非产品量词 → 标记为推断
+      const matchedText = m[0]
+      const hasProductUnit = /副|顶|双|套|件|条|只|张/.test(matchedText)
+      globalSource = hasProductUnit ? 'explicit' : 'inferred'
+      console.log('[requirementService] [fallbackAnalyze] Pattern matched:', pattern.source, '-> quantity:', globalQuantity, 'source:', globalSource)
+      break
+    }
+  }
+
+  if (globalQuantity === null) {
+    globalQuantity = 0
+    globalSource = 'unknown'
+    console.log('[requirementService] [fallbackAnalyze] No quantity pattern matched, using 0 (unknown)')
+  }
 
   const products: RequirementProduct[] = []
+
+  // 辅助函数：创建带元数据的产品
+  const pushProduct = (
+    category: ProductCategory,
+    name: string,
+    quantityOverride?: number
+  ) => {
+    const qty = quantityOverride ?? globalQuantity!
+    // 尝试针对该产品的精确数量提取
+    const perProductQty = extractPerProductQuantity(rawInput, name)
+    let finalQty: number
+    let finalSource: QuantitySource
+
+    if (perProductQty !== null) {
+      finalQty = perProductQty
+      finalSource = 'fallback'
+    } else if (qty !== null && qty > 0) {
+      finalQty = qty
+      finalSource = globalSource
+    } else {
+      finalQty = 0
+      finalSource = 'unknown'
+    }
+
+    const inferenceReason = finalSource === 'inferred' && finalQty > 0
+      ? `根据输入"${rawInput}"中的数量推断`
+      : undefined
+
+    products.push({
+      category,
+      name,
+      quantity: finalQty,
+      quantitySource: finalSource,
+      ...(inferenceReason && { quantityInferenceReason: inferenceReason }),
+      quantityConfirmed: finalSource === 'explicit',
+    })
+    console.log('[requirementService] [fallbackAnalyze] Added product:', name, 'x', finalQty, 'source:', finalSource)
+  }
 
   if (scene === 'construction') {
     console.log('[requirementService] [fallbackAnalyze] Processing construction scene')
     if (rawInput.includes('手套') || rawInput.includes('劳保')) {
-      products.push({ category: 'gloves', name: '防护手套', quantity })
-      console.log('[requirementService] [fallbackAnalyze] Added gloves (matched keyword)')
+      pushProduct('gloves', '防护手套')
     }
     if (rawInput.includes('安全帽') || rawInput.includes('头盔')) {
-      products.push({ category: 'helmet', name: '安全帽', quantity })
-      console.log('[requirementService] [fallbackAnalyze] Added helmet (matched keyword)')
+      pushProduct('helmet', '安全帽')
     }
     if (rawInput.includes('鞋') || rawInput.includes('安全鞋')) {
-      products.push({ category: 'shoes', name: '安全鞋', quantity })
-      console.log('[requirementService] [fallbackAnalyze] Added shoes (matched keyword)')
+      pushProduct('shoes', '安全鞋')
+    }
+    if (rawInput.includes('服') || rawInput.includes('工作服')) {
+      pushProduct('clothing', '防护服')
     }
 
     if (products.length === 0) {
       console.log('[requirementService] [fallbackAnalyze] No product keywords matched, using default construction set')
-      products.push(
-        { category: 'gloves', name: '防护手套', quantity },
-        { category: 'helmet', name: '安全帽', quantity },
-        { category: 'shoes', name: '安全鞋', quantity }
-      )
+      pushProduct('gloves', '防护手套')
+      pushProduct('helmet', '安全帽')
+      pushProduct('shoes', '安全鞋')
     }
   } else {
     console.log('[requirementService] [fallbackAnalyze] Processing welding scene')
     if (rawInput.includes('手套') || rawInput.includes('劳保')) {
-      products.push({ category: 'gloves', name: '焊接手套', quantity })
-      console.log('[requirementService] [fallbackAnalyze] Added gloves (matched keyword)')
+      pushProduct('gloves', '焊接手套')
     }
     if (rawInput.includes('安全帽') || rawInput.includes('头盔')) {
-      products.push({ category: 'helmet', name: '安全帽', quantity })
-      console.log('[requirementService] [fallbackAnalyze] Added helmet (matched keyword)')
+      pushProduct('helmet', '安全帽')
     }
     if (rawInput.includes('面罩') || rawInput.includes('防护')) {
-      products.push({ category: 'accessories', name: '焊接面罩', quantity })
-      console.log('[requirementService] [fallbackAnalyze] Added accessories (matched keyword)')
+      pushProduct('accessories', '焊接面罩')
+    }
+    if (rawInput.includes('服') || rawInput.includes('工作服')) {
+      pushProduct('clothing', '焊接防护服')
     }
 
     if (products.length === 0) {
       console.log('[requirementService] [fallbackAnalyze] No product keywords matched, using default welding set')
-      products.push(
-        { category: 'gloves', name: '焊接手套', quantity },
-        { category: 'helmet', name: '安全帽', quantity },
-        { category: 'accessories', name: '焊接面罩', quantity }
-      )
+      pushProduct('gloves', '焊接手套')
+      pushProduct('helmet', '安全帽')
+      pushProduct('accessories', '焊接面罩')
     }
   }
 
-  console.log('[requirementService] [fallbackAnalyze] Generated', products.length, 'products:', products.map(p => p.name).join(', '))
+  console.log('[requirementService] [fallbackAnalyze] Generated', products.length, 'products:', products.map(p => `${p.name}(x${p.quantity},${p.quantitySource})`).join(', '))
   console.log('[requirementService] [fallbackAnalyze] ===== END =====')
 
   return {

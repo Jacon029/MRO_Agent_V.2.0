@@ -11,8 +11,10 @@ import LoadingSpinner from '@/components/LoadingSpinner'
 import EmptyState from '@/components/EmptyState'
 import ProductCard from '@/components/ProductCard'
 import { useEffect, useState } from 'react'
+import { SCENE_LABELS, CATEGORY_LABELS } from '@/constants/labels'
+import { useStepExpiry } from '@/hooks/useStepExpiry'
 
-const { Title } = Typography
+const { Title, Paragraph } = Typography
 
 interface SelectedProduct extends RecommendedProduct {
   quantity: number
@@ -21,20 +23,16 @@ interface SelectedProduct extends RecommendedProduct {
 const ProductRecommendPage: React.FC = () => {
   const { parsedRequirement } = useRequirementStore()
   const { setProposal } = useProposalStore()
-  const { setCurrentStep, setError, setLoading: setAppLoading } = useAppStore()
+  const { setCurrentStep, setError, setLoading: setAppLoading, bumpDataVersion, markStepCompleted } = useAppStore()
   const { loading: loadProductsLoading, error: productError, products, getRecommended } = useProductRecommend()
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [selectedProducts, setSelectedProducts] = useState<SelectedProduct[]>([])
   const [quantities, setQuantities] = useState<Record<string, number>>({})
+  const [quantityStatus, setQuantityStatus] = useState<Record<string, { confirmed: boolean; source?: string }>>({})
   const [compareDrawerOpen, setCompareDrawerOpen] = useState(false)
   const [compareLoading, setCompareLoading] = useState(false)
   const [compareResult, setCompareResult] = useState<CompareResult | null>(null)
-
-  useEffect(() => {
-    if (parsedRequirement && parsedRequirement.products.length > 0) {
-      loadProducts()
-    }
-  }, [])
+  const isExpired = useStepExpiry(4)
 
   const loadProducts = async () => {
     if (!parsedRequirement) return
@@ -44,11 +42,31 @@ const ProductRecommendPage: React.FC = () => {
     const categories = parsedRequirement.products.map(p => p.category)
     const uniqueCategories = [...new Set(categories)]
 
+    const defaultQuantities: Record<string, number> = {}
+    const quantityStatusMap: Record<string, { confirmed: boolean; source?: string }> = {}
+    parsedRequirement.products.forEach(p => {
+      defaultQuantities[p.name] = p.quantity
+      quantityStatusMap[p.name] = {
+        confirmed: p.quantityConfirmed !== false,
+        source: p.quantitySource,
+      }
+    })
+    setQuantities(defaultQuantities)
+    setQuantityStatus(quantityStatusMap)
+
     const success = await getRecommended(uniqueCategories as any, parsedRequirement.scene)
-    if (!success && productError) {
+    if (success) {
+      markStepCompleted(4)
+    } else if (productError) {
       setError(productError)
     }
   }
+
+  useEffect(() => {
+    if (parsedRequirement && parsedRequirement.products.length > 0 && isExpired) {
+      loadProducts()
+    }
+  }, [isExpired])
 
   const handleSelect = (productId: string, checked: boolean) => {
     const newSelectedIds = new Set(selectedIds)
@@ -69,6 +87,9 @@ const ProductRecommendPage: React.FC = () => {
         setSelectedProducts(prev => prev.filter(p => p.id !== productId))
       }
     }
+
+    bumpDataVersion()
+    markStepCompleted(4)  // 步骤 4 的产品列表未变，仅步骤 5 的方案过期
   }
 
   const handleQuantityChange = (productId: string, quantity: number) => {
@@ -76,6 +97,8 @@ const ProductRecommendPage: React.FC = () => {
     setSelectedProducts(prev =>
       prev.map(p => p.id === productId ? { ...p, quantity } : p)
     )
+    bumpDataVersion()
+    markStepCompleted(4)  // 步骤 4 的产品列表未变，仅步骤 5 的方案过期
   }
 
   const handleCompare = async (productName: string, category: string) => {
@@ -123,6 +146,7 @@ const ProductRecommendPage: React.FC = () => {
 
       if (response.success && response.data?.proposal) {
         setProposal(response.data.proposal)
+        markStepCompleted(5)
         setCurrentStep(5)
       } else {
         setError(response.error?.message || '生成方案失败')
@@ -138,8 +162,8 @@ const ProductRecommendPage: React.FC = () => {
   if (!parsedRequirement) {
     return (
       <Card>
-        <EmptyState 
-          description="暂无需求信息，请先完成需求分析" 
+        <EmptyState
+          description="暂无需求信息，请先完成需求分析"
           buttonText="去输入需求"
           onButtonClick={() => setCurrentStep(1)}
         />
@@ -168,13 +192,28 @@ const ProductRecommendPage: React.FC = () => {
           style={{ marginBottom: 16 }}
         />
 
+        {products.length > 0 && isExpired && !loadProductsLoading && (
+          <Alert
+            message="上游数据已修改，产品推荐可能已过期"
+            description="建议重新加载产品推荐以确保准确性。"
+            type="warning"
+            showIcon
+            style={{ marginBottom: 16 }}
+            action={
+              <Button size="small" type="primary" onClick={loadProducts}>
+                重新加载
+              </Button>
+            }
+          />
+        )}
+
         {loadProductsLoading ? (
           <LoadingSpinner tip="正在加载产品推荐..." />
         ) : products.length > 0 ? (
           <>
             {Object.entries(groupedProducts).map(([category, categoryProducts]) => (
               <div key={category} style={{ marginBottom: 24 }}>
-                <Title level={5}>{categoryLabels[category] || category}</Title>
+                <Title level={5}>{CATEGORY_LABELS[category] || category}</Title>
                 <Row gutter={[16, 16]}>
                   {categoryProducts.map(product => (
                     <Col xs={24} sm={12} md={8} key={product.id}>
