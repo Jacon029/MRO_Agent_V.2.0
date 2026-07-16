@@ -10,8 +10,9 @@
  *   TAVILY_API_KEY=tvly-xxx   # 可选
  */
 
-import { DEEPSEEK_API_KEY, DEEPSEEK_API_URL } from '../config'
+import { DEEPSEEK_API_KEY, DEEPSEEK_API_URL, WEB_SEARCH_CACHE_TTL } from '../config'
 import { loadPrompt } from '../prompts/loader'
+import { getWebSearchCache, insertWebSearchCache } from '../db/database'
 
 // ============================================
 // 配置
@@ -54,6 +55,8 @@ export interface WebSearchResult {
   source: 'bocha' | 'tavily' | 'llm'
   rawResults?: string
   searchedAt: string
+  /** 是否命中 web_search_cache（TTL 内同 query 不重复请求外部 API/LLM） */
+  cacheHit?: boolean
 }
 
 // ============================================
@@ -360,10 +363,17 @@ export const webSearchService = {
     const startTime = Date.now()
     const enhanced = enhanceKeyword(keyword)
     const searchContext = context || `采购需求：${keyword}`
-    let rawResults: string | null = null
-    let source: 'bocha' | 'tavily' | 'llm' = 'llm'
+
+    // ---- 命中缓存（TTL 内）：直接返回，避免重复请求外部 API / LLM ----
+    const cached = getWebSearchCache(keyword)
+    if (cached) {
+      console.log(`[WebSearch] 命中 web_search_cache: "${keyword}"（不重复请求）`)
+      return { ...cached, cacheHit: true }
+    }
 
     console.log(`[WebSearch] 开始搜索: "${keyword}" → 增强后: "${enhanced}"`)
+    let rawResults: string | null = null
+    let source: 'bocha' | 'tavily' | 'llm' = 'llm'
 
     // Tier 1: Bocha
     rawResults = await searchViaBocha(enhanced)
@@ -379,33 +389,42 @@ export const webSearchService = {
       }
     }
 
+    let result: WebSearchResult
+
     // Tier 3: LLM 兜底
     if (!rawResults) {
       console.log('[WebSearch] 所有外部搜索 API 均不可用，使用 LLM 兜底')
       const products = await fallbackViaLLM(keyword, searchContext)
       const validated = validateResults(products)
-      const duration = Date.now() - startTime
-      console.log(`[WebSearch] LLM 兜底完成: ${validated.length} 条, 耗时 ${duration}ms`)
-      return {
+      result = {
         products: validated,
         source: 'llm',
         searchedAt: new Date().toISOString()
       }
+    } else {
+      // 结构化提取
+      const products = await extractProductsViaLLM(rawResults, searchContext)
+      // 标记实际来源
+      const sourced = products.map(p => ({ ...p, source }))
+      const validated = validateResults(sourced)
+      result = {
+        products: validated,
+        source,
+        rawResults: rawResults.substring(0, 2000),
+        searchedAt: new Date().toISOString()
+      }
     }
 
-    // 结构化提取
-    const products = await extractProductsViaLLM(rawResults, searchContext)
-    // 标记实际来源
-    const sourced = products.map(p => ({ ...p, source }))
-    const validated = validateResults(sourced)
-    const duration = Date.now() - startTime
-    console.log(`[WebSearch] 搜索完成: ${validated.length} 条, 来源: ${source}, 耗时 ${duration}ms`)
-    return {
-      products: validated,
-      source,
-      rawResults: rawResults.substring(0, 2000),
-      searchedAt: new Date().toISOString()
+    // ---- 写入缓存（TTL 取 WEB_SEARCH_CACHE_TTL，默认 24h） ----
+    try {
+      insertWebSearchCache(keyword, JSON.stringify(result), WEB_SEARCH_CACHE_TTL)
+    } catch (error: any) {
+      console.warn('[WebSearch] 写入 web_search_cache 失败:', error.message)
     }
+
+    const duration = Date.now() - startTime
+    console.log(`[WebSearch] 搜索完成: ${result.products.length} 条, 来源: ${result.source}, 耗时 ${duration}ms, cacheHit=false`)
+    return { ...result, cacheHit: false }
   },
 
   /**

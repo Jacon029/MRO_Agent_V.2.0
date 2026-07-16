@@ -12,6 +12,7 @@
 import Database from 'better-sqlite3'
 import path from 'path'
 import fs from 'fs'
+import crypto from 'crypto'
 import { DB_PATH } from '../config'
 import type { Product } from '../types/product'
 import type { Supplier } from '../types/supplier'
@@ -493,6 +494,81 @@ export function insertToolCallLog(log: ToolCallLog): void {
     log.id, log.toolName, log.inputSummary, log.output, log.durationMs,
     log.success ? 1 : 0, log.error || null, log.triggeredBy || null, log.createdAt
   )
+}
+
+// ============================================
+// 联网搜索缓存（决策 3.2 缓存复用，TTL 取 WEB_SEARCH_CACHE_TTL）
+// ============================================
+
+/**
+ * 按 query 查询未过期的缓存结果。
+ * @returns 已解析的结果对象；未命中或已过期返回 null。
+ */
+export function getWebSearchCache(query: string): any | null {
+  const row = getDb().prepare(
+    `SELECT result FROM web_search_cache WHERE query = ? AND expires_at > datetime('now') ORDER BY created_at DESC LIMIT 1`
+  ).get(query) as any
+  if (!row) return null
+  try {
+    return JSON.parse(row.result)
+  } catch {
+    return null
+  }
+}
+
+/**
+ * 写入/覆盖某 query 的搜索缓存。
+ * @param query       查询关键词（作为缓存键）
+ * @param resultJson  结果 JSON 字符串
+ * @param ttlSeconds  存活秒数
+ */
+export function insertWebSearchCache(query: string, resultJson: string, ttlSeconds: number): void {
+  const id = `wsc_${crypto.createHash('md5').update(query).digest('hex')}`
+  // expires_at 与 getWebSearchCache 的 datetime('now') 保持同一格式，确保 TTL 比较正确
+  getDb().prepare(`
+    INSERT OR REPLACE INTO web_search_cache (id, query, result, expires_at, created_at)
+    VALUES (?, ?, ?, datetime('now', '+' || ? || ' seconds'), datetime('now'))
+  `).run(id, query, resultJson, ttlSeconds)
+}
+
+// ============================================
+// 聊天会话（方向1：flowState 持久化于 chat_sessions.context）
+// ============================================
+
+export interface ChatSessionRow {
+  id: string
+  title: string
+  /** JSON 字符串，解析为 SessionContext { flowState, extra } */
+  context: string
+  created_at: string
+  updated_at: string
+}
+
+/**
+ * 创建或更新会话（幂等）。contextJson 为 SessionContext 的 JSON 字符串。
+ */
+export function upsertChatSession(id: string, title: string, contextJson: string): void {
+  const now = new Date().toISOString()
+  getDb().prepare(`
+    INSERT INTO chat_sessions (id, title, context, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?)
+    ON CONFLICT(id) DO UPDATE SET title = excluded.title, context = excluded.context, updated_at = excluded.updated_at
+  `).run(id, title, contextJson, now, now)
+}
+
+/**
+ * 读取会话（含 JSON 字符串 context）。不存在返回 null。
+ */
+export function getChatSession(id: string): ChatSessionRow | null {
+  const row = getDb().prepare('SELECT * FROM chat_sessions WHERE id = ?').get(id) as ChatSessionRow | undefined
+  return row ?? null
+}
+
+/**
+ * 仅更新会话的 context（JSON 字符串）。
+ */
+export function updateSessionContext(id: string, contextJson: string): void {
+  getDb().prepare(`UPDATE chat_sessions SET context = ?, updated_at = datetime('now') WHERE id = ?`).run(contextJson, id)
 }
 
 // ============================================

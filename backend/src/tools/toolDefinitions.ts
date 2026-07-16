@@ -32,6 +32,30 @@ export interface SearchSuppliersParams {
 }
 
 /**
+ * search_web_products 工具参数（联网搜索电商平台的供应商/产品线索）
+ */
+export interface SearchWebProductsParams {
+  /** 搜索关键词，如 "焊接手套 1688 厂家直销" */
+  keyword: string
+  /** 采购上下文，如 "建筑工地50人使用" */
+  context?: string
+  /** 返回数量限制，默认10，最多50 */
+  limit?: number
+}
+
+/**
+ * screen_suppliers 工具参数（真实供应商筛选：推荐 + 三层合规 + 评分惩罚）
+ */
+export interface ScreenSuppliersParams {
+  /** 需要筛选的产品品类列表 */
+  categories: ProductCategory[]
+  /** 应用场景 */
+  scene: SceneType
+  /** 返回候选数量限制，默认10，最多20 */
+  limit?: number
+}
+
+/**
  * 工具定义 - 符合 OpenAI Function Calling 规范
  */
 export interface ToolDefinition {
@@ -183,13 +207,59 @@ export const recommendProductsTool: ToolDefinition = {
 }
 
 /**
+ * search_web_products 工具定义 - 联网搜索
+ */
+export const searchWebProductsTool: ToolDefinition = {
+  type: 'function',
+  function: {
+    name: 'search_web_products',
+    description: '联网搜索电商平台的供应商与产品价格信息（含 24h 缓存，同关键词不重复请求）。用于补充站内产品库之外的外部采购线索，如 1688/淘宝的厂家与报价。',
+    parameters: {
+      type: 'object',
+      properties: {
+        keyword: { type: 'string', description: '搜索关键词，如 "焊接手套 1688 厂家直销"' },
+        context: { type: 'string', description: '采购上下文信息，如 "建筑工地50人使用"' },
+        limit: { type: 'integer', minimum: 1, maximum: 50, default: 10, description: '返回数量限制，默认10条，最多50条' }
+      },
+      required: ['keyword']
+    }
+  }
+}
+
+/**
+ * screen_suppliers 工具定义 - 真实供应商筛选
+ */
+export const screenSuppliersTool: ToolDefinition = {
+  type: 'function',
+  function: {
+    name: 'screen_suppliers',
+    description: '供应商筛选（真实逻辑）：依据场景与品类，先获取推荐产品（含5维评分），再逐件做三层合规校验，按合规结论用 adjustScoreByCompliance 惩罚或排除不合格项，产出排序后的候选供应商/产品清单。',
+    parameters: {
+      type: 'object',
+      properties: {
+        categories: {
+          type: 'array',
+          items: { type: 'string', enum: ['gloves', 'helmet', 'shoes', 'clothing', 'accessories'] },
+          description: '需要筛选的产品品类列表，如 ["gloves", "helmet"]'
+        },
+        scene: { type: 'string', enum: ['construction', 'welding'], description: '应用场景' },
+        limit: { type: 'integer', minimum: 1, maximum: 20, default: 10, description: '返回候选数量限制，默认10条' }
+      },
+      required: ['categories', 'scene']
+    }
+  }
+}
+
+/**
  * 所有工具定义列表
  */
 export const tools: ToolDefinition[] = [
   searchProductsTool,
   searchSuppliersTool,
   checkComplianceTool,
-  recommendProductsTool
+  recommendProductsTool,
+  searchWebProductsTool,
+  screenSuppliersTool
 ]
 
 /**
@@ -199,5 +269,7 @@ export const TOOL_NAMES = {
   SEARCH_PRODUCTS: 'search_products',
   SEARCH_SUPPLIERS: 'search_suppliers',
   CHECK_COMPLIANCE: 'check_compliance',
-  RECOMMEND_PRODUCTS: 'recommend_products'
+  RECOMMEND_PRODUCTS: 'recommend_products',
+  SEARCH_WEB_PRODUCTS: 'search_web_products',
+  SCREEN_SUPPLIERS: 'screen_suppliers'
 } as const

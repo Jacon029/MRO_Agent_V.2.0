@@ -10,7 +10,9 @@ import {
   searchProductsTool,
   searchSuppliersTool,
   checkComplianceTool,
-  recommendProductsTool
+  recommendProductsTool,
+  searchWebProductsTool,
+  screenSuppliersTool
 } from './toolDefinitions'
 
 // 重新导出参数类型（保持向后兼容）
@@ -33,7 +35,9 @@ export {
   searchProductsTool,
   searchSuppliersTool,
   checkComplianceTool,
-  recommendProductsTool
+  recommendProductsTool,
+  searchWebProductsTool,
+  screenSuppliersTool
 }
 
 /**
@@ -43,7 +47,9 @@ export const agentTools: ToolDefinition[] = [
   searchProductsTool,
   searchSuppliersTool,
   checkComplianceTool,
-  recommendProductsTool
+  recommendProductsTool,
+  searchWebProductsTool,
+  screenSuppliersTool
 ]
 
 /**
@@ -53,5 +59,7 @@ export const AGENT_TOOL_NAMES = {
   SEARCH_PRODUCTS: 'search_products',
   SEARCH_SUPPLIERS: 'search_suppliers',
   CHECK_COMPLIANCE: 'check_compliance',
-  RECOMMEND_PRODUCTS: 'recommend_products'
+  RECOMMEND_PRODUCTS: 'recommend_products',
+  SEARCH_WEB_PRODUCTS: 'search_web_products',
+  SCREEN_SUPPLIERS: 'screen_suppliers'
 } as const

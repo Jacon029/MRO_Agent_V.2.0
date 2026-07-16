@@ -42,6 +42,8 @@ export interface AgentChatResponse {
     toolCalls: ToolCallRecord[];
     reasoning?: string[];
     sessionId: string;
+    /** 当前流程状态机状态（方向1，持久化于 chat_sessions.context） */
+    flowState?: FlowState;
   };
   error?: {
     code: string;

@@ -1,13 +1,42 @@
 /**
  * Agent 服务 - 核心 ReAct 循环实现
  * 基于 Function Calling 的智能助手，支持多轮工具调用和推理
+ *
+ * T03 增强（方向1 + 方向3 信任三件套）：
+ * - 工具回调包裹 executeToolWithAudit，每次工具调用必写 tool_call_logs（triggered_by='ai'）。
+ * - 联网搜索经 webSearchService 写入 web_search_cache（24h TTL，命中不重复请求）。
+ * - 供应商筛选（screen_suppliers）接入真实逻辑（推荐 + 三层合规 + adjustScoreByCompliance）。
+ * - 按 stateMachine 推进 flowState：require requirementAnalysisComplete 方可进合规；
+ *   suspended → SUSPENDED 并落审核队列（complianceService 已写）；hasBlockingFail → 阻断方案概览；
+ *   flowState 持久化到 chat_sessions.context。
  */
 
 import { aiService, AIResponse, Message, ToolDefinition } from './aiService'
-import { executeTool } from '../tools/toolExecutor'
+import { executeToolWithAudit } from '../tools/toolExecutor'
 import { agentTools } from '../tools/agentTools'
-import type { AgentChatRequest, AgentChatResponse, ToolCallRecord } from '../types/agent'
+import type {
+  AgentChatRequest,
+  AgentChatResponse,
+  ToolCallRecord,
+  SessionContext
+} from '../types/agent'
 import { loadPrompt } from '../prompts/loader'
+import type { Product } from '../types/product'
+import type { ComplianceResult, SceneType } from '../types/compliance'
+import type { ProductCategory } from '../types/requirement'
+import type { L3Provider } from './complianceService'
+import {
+  reducer,
+  canEnterCompliance,
+  canEnterProposal,
+  FlowState,
+  FlowContext
+} from '../flow/stateMachine'
+import { complianceService } from './complianceService'
+import {
+  getChatSession,
+  upsertChatSession
+} from '../db/database'
 
 /**
  * 默认最大循环次数
@@ -36,7 +65,7 @@ function generateSessionId(): string {
 }
 
 /**
- * 创建工具调用记录
+ * 创建工具调用记录（运行时聚合，区别于落库 ToolCallLog）
  */
 function createToolCallRecord(
   toolName: string,
@@ -66,7 +95,6 @@ function parseAIResponse(content: string): { reasoning?: string[]; finalResponse
   console.log('[agentService] [parseAIResponse] Content length:', content.length)
 
   try {
-    // 尝试匹配 JSON 代码块
     const jsonMatch = content.match(/```json\n?([\s\S]*?)\n?```/) || content.match(/\{[\s\S]*\}/)
     if (jsonMatch) {
       const parsed = JSON.parse(jsonMatch[1] || jsonMatch[0])
@@ -75,8 +103,6 @@ function parseAIResponse(content: string): { reasoning?: string[]; finalResponse
         finalResponse: parsed.response || parsed.finalResponse || parsed.answer
       }
     }
-
-    // 如果没有 JSON，返回原文作为最终响应
     return { finalResponse: content }
   } catch (error: any) {
     console.warn('[agentService] [parseAIResponse] JSON parse failed:', error.message)
@@ -99,36 +125,112 @@ function formatToolResult(result: any): string {
   }
 }
 
+/**
+ * 依据合规结论与流程进展，用 stateMachine 计算下一步 flowState。
+ *
+ * 规则（决策 方向1 / 决策 3.3）：
+ * - 需求分析未完成不可进入合规校验（canEnterCompliance 守卫）。
+ * - 合规产出 suspended → SUSPENDED 子态（审核队列由 complianceService 写入）。
+ * - 存在未决 fail（hasBlockingFail）→ 阻断方案概览（canEnterProposal=false），停留在 COMPLIANCE_CHECK。
+ * - 合规通过且无阻断 → 按 screening/recommend 进展推进至 PROPOSAL_OVERVIEW。
+ */
+export function computeAgentFlow(
+  current: FlowState,
+  ctx: {
+    requirementAnalysisComplete: boolean
+    hasBlockingFail: boolean
+    hasSuspended: boolean
+    didScreening: boolean
+    didRecommend: boolean
+  }
+): { flowState: FlowState; context: FlowContext } {
+  const flowCtx: FlowContext = {
+    requirementAnalysisComplete: ctx.requirementAnalysisComplete,
+    hasBlockingFail: ctx.hasBlockingFail,
+    hasSuspended: ctx.hasSuspended
+  }
+
+  let state = current
+
+  // 需求分析完成：从前置态经守卫逐步推进至 COMPLIANCE_CHECK
+  if (ctx.requirementAnalysisComplete) {
+    let guard = 0
+    while (
+      state !== 'COMPLIANCE_CHECK' &&
+      state !== 'SUSPENDED' &&
+      state !== 'PROPOSAL_OVERVIEW' &&
+      guard < 10
+    ) {
+      const next = reducer(state, 'NEXT', flowCtx)
+      if (next === state) break
+      state = next
+      guard++
+    }
+  }
+
+  if (ctx.hasSuspended) {
+    // 挂起：进入 SUSPENDED 子态，等待人工复核（审核队列由 complianceService 写入）
+    state = reducer(state, 'SUSPEND', flowCtx)
+  } else if (ctx.hasBlockingFail) {
+    // 阻断：存在未决 fail，不可进入方案概览，停留在合规校验态
+    state = 'COMPLIANCE_CHECK'
+  } else if (state === 'COMPLIANCE_CHECK' || state === 'SUPPLIER_SCREENING' || state === 'PRODUCT_RECOMMEND') {
+    // 合规通过：按实际完成的步骤推进到对应态
+    state = reducer(state, 'NEXT', flowCtx) // → SUPPLIER_SCREENING
+    if (ctx.didScreening) state = reducer(state, 'NEXT', flowCtx) // → PRODUCT_RECOMMEND
+    if (ctx.didRecommend) state = reducer(state, 'NEXT', flowCtx) // → PROPOSAL_OVERVIEW
+  }
+
+  return { flowState: state, context: flowCtx }
+}
+
 export const agentService = {
   /**
-   * 核心 ReAct 循环
-   * @param message 用户输入消息
-   * @param context 可选上下文信息（场景、品类）
-   * @param options 可选配置（最大循环次数、是否包含推理过程）
-   * @returns Agent 聊天响应
+   * 核心 ReAct 循环（T03 增强版）。
+   * @param message  用户输入消息
+   * @param context  可选上下文信息（场景、品类）
+   * @param options  可选配置（最大循环次数、是否包含推理过程）
+   * @param sessionId 可选会话 ID；不传则新建并持久化 flowState
+   * @returns Agent 聊天响应（含 sessionId 与 flowState）
    */
   chatWithReAct: async (
     message: string,
     context?: { scene?: string; categories?: string[] },
-    options?: { maxLoops?: number; includeReasoning?: boolean }
+    options?: { maxLoops?: number; includeReasoning?: boolean },
+    sessionId?: string
   ): Promise<AgentChatResponse> => {
     const startTime = Date.now()
-    const sessionId = generateSessionId()
     const maxLoops = options?.maxLoops || DEFAULT_MAX_LOOPS
     const includeReasoning = options?.includeReasoning || false
 
+    // ---- 会话与 flowState 持久化 ----
+    const resolvedSessionId = sessionId || generateSessionId()
+    let session = getChatSession(resolvedSessionId)
+    let currentFlowState: FlowState = 'REQUIREMENT_INPUT'
+    if (session) {
+      try {
+        const parsed = JSON.parse(session.context) as SessionContext
+        currentFlowState = parsed.flowState || 'REQUIREMENT_INPUT'
+      } catch {
+        currentFlowState = 'REQUIREMENT_INPUT'
+      }
+    } else {
+      upsertChatSession(resolvedSessionId, 'Agent 会话', JSON.stringify({ flowState: currentFlowState } as SessionContext))
+    }
+
+    // 需求分析完成：用户已提供场景/品类上下文即视为已完成需求分析
+    const requirementAnalysisComplete = !!(context?.scene || (context?.categories && context.categories.length > 0))
+
     console.log('[agentService] [chatWithReAct] ===== START =====')
-    console.log('[agentService] [chatWithReAct] Session:', sessionId)
+    console.log('[agentService] [chatWithReAct] Session:', resolvedSessionId)
     console.log('[agentService] [chatWithReAct] Message:', message)
     console.log('[agentService] [chatWithReAct] Context:', JSON.stringify(context))
-    console.log('[agentService] [chatWithReAct] Options - maxLoops:', maxLoops, ', includeReasoning:', includeReasoning)
+    console.log('[agentService] [chatWithReAct] currentFlowState:', currentFlowState, ', requirementAnalysisComplete:', requirementAnalysisComplete)
 
-    // 初始化消息列表
     const messages: Message[] = [
       { role: 'system', content: getReActSystemPrompt() }
     ]
 
-    // 如果有上下文信息，添加到首条用户消息中
     if (context && (context.scene || context.categories)) {
       const contextInfo = []
       if (context.scene) {
@@ -151,19 +253,27 @@ export const agentService = {
     let errorOccurred = false
     let errorMessage = ''
 
-    console.log('[agentService] [chatWithReAct] Initial messages prepared:', messages.length)
-    console.log('[agentService] [chatWithReAct] Available tools:', agentTools.map(t => t.function.name).join(', '))
+    // 工具回调中累积的合规结果与步骤标记，用于推进 flowState
+    const complianceRunResults: ComplianceResult[] = []
+    let didScreening = false
+    let didRecommend = false
 
-    // 单次调用 chatWithTools，它内部会处理完整的 ReAct 循环（最多 MAX_LOOP_COUNT 次工具调用）
-    // 不需要外层循环，因为 chatWithTools 已经实现了完整的推理-行动循环
     let aiResponse: AIResponse | undefined
     try {
       aiResponse = await aiService.chatWithTools(
         messages,
         agentTools as ToolDefinition[],
         async (toolName: string, params: Record<string, any>) => {
-          console.log('[agentService] Tool executor called:', toolName)
-          const result = await executeTool(toolName, params)
+          // 工具审计包裹：每次调用必写 tool_call_logs（triggered_by='ai'）
+          const result = await executeToolWithAudit(toolName, params, 'ai')
+
+          // 收集合规/筛选结果以推进 flowState
+          if (toolName === 'check_compliance' && result.success && (result.data as any)?.results) {
+            complianceRunResults.push(...((result.data as any).results as ComplianceResult[]))
+          }
+          if (toolName === 'screen_suppliers') didScreening = true
+          if (toolName === 'recommend_products') didRecommend = true
+
           return {
             success: result.success,
             data: result.data,
@@ -171,26 +281,12 @@ export const agentService = {
           }
         }
       )
-
-      console.log('[agentService] AI response received - content length:', aiResponse.content.length)
-      console.log('[agentService] AI maxLoopExceeded:', aiResponse.maxLoopExceeded)
-      console.log('[agentService] Tool call stats:', JSON.stringify(aiResponse.toolCallStats))
     } catch (error: any) {
       console.error('[agentService] AI call failed:', error.message)
       errorOccurred = true
       errorMessage = `AI 调用失败: ${error.message}`
     }
 
-    // 处理工具调用统计和记录
-    if (!errorOccurred && aiResponse?.toolCallStats) {
-      for (const [toolName, stats] of Object.entries(aiResponse.toolCallStats) as [string, { success: number; failed: number }][]) {
-        if (stats.success > 0 || stats.failed > 0) {
-          console.log('[agentService] Tool', toolName, '- success:', stats.success, ', failed:', stats.failed)
-        }
-      }
-    }
-
-    // 检查 AI 是否达到最大循环限制
     if (!errorOccurred) {
       if (aiResponse?.maxLoopExceeded) {
         console.warn('[agentService] Max loop limit reached by AI')
@@ -200,20 +296,32 @@ export const agentService = {
       }
     }
 
-    const totalDuration = Date.now() - startTime
-    console.log(`\n[agentService] [chatWithReAct] ===== END =====`)
-    console.log(`[agentService] [chatWithReAct] Total duration: ${totalDuration}ms`)
-    console.log(`[agentService] [chatWithReAct] Tool calls: ${toolCallRecords.length}`)
-    console.log(`[agentService] [chatWithReAct] Final response length: ${finalResponse.length}`)
+    // ---- 依据工具结果推进 flowState 并持久化 ----
+    let finalFlowState: FlowState = currentFlowState
+    if (!errorOccurred) {
+      const hasBlockingFail = complianceRunResults.some(r => r.status === 'fail')
+      const hasSuspended = complianceRunResults.some(r => r.status === 'suspended')
+      const { flowState } = computeAgentFlow(currentFlowState, {
+        requirementAnalysisComplete,
+        hasBlockingFail,
+        hasSuspended,
+        didScreening,
+        didRecommend
+      })
+      finalFlowState = flowState
+      upsertChatSession(resolvedSessionId, 'Agent 会话', JSON.stringify({
+        flowState: finalFlowState,
+        extra: { hasBlockingFail, hasSuspended, requirementAnalysisComplete }
+      } as SessionContext))
+    }
 
-    // 构建响应
+    const totalDuration = Date.now() - startTime
+    console.log(`[agentService] [chatWithReAct] ===== END ===== Total duration: ${totalDuration}ms, finalFlowState: ${finalFlowState}`)
+
     if (errorOccurred) {
       return {
         success: false,
-        error: {
-          code: 'AGENT_ERROR',
-          message: errorMessage
-        },
+        error: { code: 'AGENT_ERROR', message: errorMessage },
         timestamp: new Date().toISOString()
       }
     }
@@ -224,9 +332,72 @@ export const agentService = {
         response: finalResponse,
         toolCalls: toolCallRecords,
         reasoning: includeReasoning ? reasoningHistory : undefined,
-        sessionId
+        sessionId: resolvedSessionId,
+        flowState: finalFlowState
       },
       timestamp: new Date().toISOString()
     }
+  },
+
+  /**
+   * 合规结果 → flowState 收口（供 Agent 主流程与验证脚本直接调用，不依赖 AI）。
+   *
+   * - 若传入 results：直接使用（已裁决的合规结论）。
+   * - 否则用 checkProducts(products, scene, l3Provider) 运行三层引擎，
+   *   期间 suspended 结论会自动写入审核队列（complianceService → auditService）。
+   *
+   * 返回计算后的 flowState、guard 上下文与合规结果，并持久化到 chat_sessions.context。
+   */
+  applyComplianceOutcome: async (
+    sessionId: string,
+    opts: {
+      products?: Product[]
+      scene?: SceneType
+      results?: ComplianceResult[]
+      l3Provider?: L3Provider
+    }
+  ): Promise<{ flowState: FlowState; context: FlowContext; results: ComplianceResult[] }> => {
+    // 确保会话存在
+    if (!getChatSession(sessionId)) {
+      upsertChatSession(sessionId, 'compliance-flow', JSON.stringify({ flowState: 'COMPLIANCE_CHECK' } as SessionContext))
+    }
+
+    let currentFlowState: FlowState = 'COMPLIANCE_CHECK'
+    const existing = getChatSession(sessionId)
+    if (existing) {
+      try {
+        currentFlowState = (JSON.parse(existing.context) as SessionContext).flowState || 'COMPLIANCE_CHECK'
+      } catch {
+        currentFlowState = 'COMPLIANCE_CHECK'
+      }
+    }
+
+    let results: ComplianceResult[]
+    if (opts.results) {
+      results = opts.results
+    } else if (opts.products && opts.scene) {
+      results = await complianceService.checkProducts(opts.products, opts.scene, opts.l3Provider)
+    } else {
+      throw new Error('applyComplianceOutcome 需要 results，或 (products + scene)')
+    }
+
+    const hasBlockingFail = results.some(r => r.status === 'fail')
+    const hasSuspended = results.some(r => r.status === 'suspended')
+    const { flowState, context } = computeAgentFlow(currentFlowState, {
+      requirementAnalysisComplete: true,
+      hasBlockingFail,
+      hasSuspended,
+      didScreening: false,
+      didRecommend: false
+    })
+
+    upsertChatSession(sessionId, 'compliance-flow', JSON.stringify({
+      flowState,
+      extra: { hasBlockingFail, hasSuspended }
+    } as SessionContext))
+
+    return { flowState, context, results }
   }
 }
+
+export default agentService

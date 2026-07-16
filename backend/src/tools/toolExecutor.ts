@@ -3,14 +3,16 @@
  * 按数据库查询接口设计，当前用 Mock 数据实现，后续可无缝替换为真实数据库查询
  */
 
-import type { SearchProductsParams, SearchSuppliersParams, ToolCallResult } from './toolDefinitions'
+import type { SearchProductsParams, SearchSuppliersParams, SearchWebProductsParams, ScreenSuppliersParams, ToolCallResult } from './toolDefinitions'
 import type { ProductCategory, SceneType } from '../types/requirement'
-import { getAllProducts, getAllSuppliers, getProductById } from '../db/database'
+import { getAllProducts, getAllSuppliers, getProductById, insertToolCallLog } from '../db/database'
 import type { Supplier } from '../types/supplier'
 import type { Product } from '../types/product'
+import type { ToolCallLog } from '../types/agent'
 import { logger } from '../utils/logger'
 import { complianceService } from '../services/complianceService'
-import { productService } from '../services/productService'
+import { productService, adjustScoreByCompliance } from '../services/productService'
+import { webSearchService } from '../services/webSearchService'
 
 /**
  * 有效的 category 枚举值
@@ -364,13 +366,126 @@ async function recommendProducts(params: {
 }
 
 /**
+ * search_web_products 工具 — 联网搜索（带 24h 缓存）
+ */
+async function searchWebProducts(params: SearchWebProductsParams): Promise<ToolCallResult> {
+  const startTime = Date.now()
+  console.log('[toolExecutor] [searchWebProducts] ===== START =====')
+  console.log('[toolExecutor] [searchWebProducts] Input:', JSON.stringify(params))
+
+  try {
+    const result = await webSearchService.search(params.keyword, params.context)
+    const limited = result.products.slice(0, params.limit ?? 10)
+    const duration = Date.now() - startTime
+    console.log('[toolExecutor] [searchWebProducts] ===== END (success) ===== Duration:', duration, 'ms, cacheHit:', result.cacheHit)
+
+    return {
+      toolName: 'search_web_products',
+      success: true,
+      data: {
+        products: limited,
+        source: result.source,
+        cacheHit: result.cacheHit ?? false,
+        total: result.products.length
+      }
+    }
+  } catch (error: any) {
+    const duration = Date.now() - startTime
+    console.error('[toolExecutor] [searchWebProducts] ===== END (error) ===== Duration:', duration, 'ms')
+    console.error('[toolExecutor] [searchWebProducts] Exception:', error.message)
+    return {
+      toolName: 'search_web_products',
+      success: false,
+      error: error.message || '联网搜索失败'
+    }
+  }
+}
+
+/**
+ * screen_suppliers 工具 — 真实供应商筛选（方向2 收口）。
+ *
+ * 流程：getRecommendedProducts(品类, 场景) 取排序推荐 → 逐件三层合规校验
+ * → 按 adjustScoreByCompliance 用合规结论惩罚/排除（fail 直接出局）→ 产出排序候选清单。
+ */
+async function screenSuppliers(params: ScreenSuppliersParams): Promise<ToolCallResult> {
+  const startTime = Date.now()
+  console.log('[toolExecutor] [screenSuppliers] ===== START =====')
+  console.log('[toolExecutor] [screenSuppliers] Input:', JSON.stringify(params))
+
+  try {
+    const recommendations = await productService.getRecommendedProducts(params.categories, params.scene)
+    if (recommendations.length === 0) {
+      return {
+        toolName: 'screen_suppliers',
+        success: true,
+        data: { candidates: [], total: 0, excludedCount: 0, note: '无候选产品' }
+      }
+    }
+
+    // 推荐结果已是完整 Product（extends Product），直接做三层合规校验
+    const fullProducts = recommendations.map(r => ({ ...r })) as Product[]
+    const complianceResults = await complianceService.checkProducts(fullProducts, params.scene)
+    const statusById = new Map(complianceResults.map(c => [c.productId, c.status]))
+
+    const candidates = recommendations.map(r => {
+      const status = statusById.get(r.id) ?? 'pass'
+      const adjustedScore = adjustScoreByCompliance(r.matchScore, status)
+      return {
+        id: r.id,
+        name: r.name,
+        category: r.category,
+        price: r.price,
+        brand: r.brand,
+        matchScore: r.matchScore,
+        adjustedScore,
+        complianceStatus: status,
+        matchReasons: r.matchReasons,
+        certifications: r.certifications,
+        supplier: r.supplier ? { id: r.supplier.id, name: r.supplier.name, rating: r.supplier.rating } : null,
+        excluded: status === 'fail'
+      }
+    })
+
+    // 排除 fail，按调整后评分降序
+    const ranked = candidates
+      .filter(c => !c.excluded)
+      .sort((a, b) => b.adjustedScore - a.adjustedScore)
+    const limited = ranked.slice(0, params.limit ?? 10)
+
+    const duration = Date.now() - startTime
+    console.log('[toolExecutor] [screenSuppliers] ===== END (success) ===== Duration:', duration, 'ms, candidates:', limited.length)
+
+    return {
+      toolName: 'screen_suppliers',
+      success: true,
+      data: {
+        candidates: limited,
+        total: limited.length,
+        excludedCount: candidates.filter(c => c.excluded).length
+      }
+    }
+  } catch (error: any) {
+    const duration = Date.now() - startTime
+    console.error('[toolExecutor] [screenSuppliers] ===== END (error) ===== Duration:', duration, 'ms')
+    console.error('[toolExecutor] [screenSuppliers] Exception:', error.message)
+    return {
+      toolName: 'screen_suppliers',
+      success: false,
+      error: error.message || '供应商筛选失败'
+    }
+  }
+}
+
+/**
  * 工具执行器映射
  */
 export const toolExecutor = {
   search_products: searchProducts,
   search_suppliers: searchSuppliers,
   check_compliance: checkCompliance,
-  recommend_products: recommendProducts
+  recommend_products: recommendProducts,
+  search_web_products: searchWebProducts,
+  screen_suppliers: screenSuppliers
 }
 
 /**
@@ -404,6 +519,84 @@ export async function executeTool(
       : undefined,
     duration
   })
+
+  return result
+}
+
+/**
+ * 生成审计日志 ID
+ */
+function genToolCallId(): string {
+  return `tcl_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`
+}
+
+/**
+ * 带审计落库的工具执行包装（决策 3.3 信任三件套）。
+ *
+ * 在原有 `executeTool` 之上写入 `tool_call_logs`（输入摘要 / 输出 / 耗时 / success /
+ * 失败原因），实现「每次工具调用必留痕」。AI 调用失败也照样记录（success=false）。
+ *
+ * Agent 主流程在 `aiService.chatWithTools` 的 toolExecutor 回调中使用本函数，
+ * 从而把「谁、基于什么输入、调用了什么工具、得出什么结果」完整写入审计库，
+ * 而不修改 `chatWithTools` 本身。
+ *
+ * @param toolName     工具名称
+ * @param params       工具参数
+ * @param triggeredBy  触发方语义：'ai'（Agent 内 AI 调用）/ 'rule' / 'human'
+ * @returns            与原 executeTool 一致的 ToolCallResult
+ */
+export async function executeToolWithAudit(
+  toolName: string,
+  params: Record<string, any>,
+  triggeredBy: 'rule' | 'ai' | 'human' = 'ai'
+): Promise<ToolCallResult> {
+  const startTime = Date.now()
+  const inputSummary = JSON.stringify(params ?? {}).slice(0, 500)
+
+  let result: ToolCallResult
+  try {
+    result = await executeTool(toolName, params)
+  } catch (error: any) {
+    const durationMs = Date.now() - startTime
+    const failLog: ToolCallLog = {
+      id: genToolCallId(),
+      toolName,
+      inputSummary,
+      output: '',
+      durationMs,
+      success: false,
+      error: error?.message || '工具执行异常',
+      triggeredBy,
+      createdAt: new Date().toISOString()
+    }
+    try {
+      insertToolCallLog(failLog)
+    } catch {
+      // 审计写入失败不应影响主流程
+    }
+    return { toolName, success: false, error: failLog.error }
+  }
+
+  const durationMs = Date.now() - startTime
+  const outputSummary = result.success
+    ? JSON.stringify(result.data ?? '').slice(0, 1000)
+    : (result.error || '')
+  const log: ToolCallLog = {
+    id: genToolCallId(),
+    toolName,
+    inputSummary,
+    output: outputSummary,
+    durationMs,
+    success: result.success,
+    error: result.success ? undefined : result.error,
+    triggeredBy,
+    createdAt: new Date().toISOString()
+  }
+  try {
+    insertToolCallLog(log)
+  } catch {
+    // 审计写入失败不应影响主流程
+  }
 
   return result
 }
