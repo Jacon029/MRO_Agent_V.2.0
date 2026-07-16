@@ -1,0 +1,187 @@
+classDiagram
+    direction TB
+
+    %% ===== 数据模型 =====
+    class Product {
+        +string id
+        +string name
+        +string category
+        +Record~string,string~ specifications
+        +string[] certifications
+        +number price
+        +Supplier supplier
+        +ComplianceStatus complianceStatus
+        +string brand
+        +string model
+        +string[] applicableScenes
+        +string[] notApplicableScenes
+        +string description
+        +string imageUrl
+        +number stock
+        +number deliveryDays
+        +number minOrderQuantity
+        +string[] sceneTags
+    }
+
+    class Supplier {
+        +string id
+        +string name
+        +string[] certifications
+        +number rating
+        +ProductCategory[] mainCategories
+        +ContactInfo contact
+        +string[] deliveryRegions
+        +number leadTimeDays
+        +number minOrderAmount
+    }
+
+    class ComplianceRule {
+        +string id
+        +string name
+        +ProductCategory category
+        +string standard
+        +string description
+        +boolean isRequired
+        +string scene
+        +RuleType ruleType
+        +string requiredValue
+    }
+
+    class Scene {
+        +string id
+        +string name
+        +string description
+        +string[] keywords
+        +string[] requiredPPE
+    }
+
+    class ChatSession {
+        +string id
+        +string title
+        +Message[] messages
+        +SessionContext context
+        +string createdAt
+        +string updatedAt
+    }
+
+    class ToolCallLog {
+        +string id
+        +string sessionId
+        +string toolName
+        +Record~string,any~ arguments
+        +any result
+        +boolean success
+        +string error
+        +number durationMs
+        +string createdAt
+    }
+
+    class WebSearchCache {
+        +string id
+        +string keyword
+        +string result
+        +string source
+        +string createdAt
+        +string expiresAt
+    }
+
+    class ComplianceCheckLog {
+        +string id
+        +string productId
+        +string scene
+        +ComplianceStatus status
+        +ComplianceCheckItem[] checks
+        +string[] suggestions
+        +string createdAt
+    }
+
+    %% ===== 服务类 =====
+    class ComplianceService {
+        +checkProducts(products, scene) ComplianceResult[]
+        -checkHardRules(product, rules) ComplianceCheckItem[]
+        -checkSceneAdaptation(product, scene) ComplianceCheckItem[]
+        -checkWithAI(product, scene, rules) ComplianceCheckItem[]
+        -logComplianceResult(result) void
+        -aggregateStatus(items) ComplianceStatus
+    }
+
+    class ProductService {
+        +getRecommendedProducts(categories, scene, complianceResults?) RecommendedProduct[]
+        +getProductsByCategory(category, scene) RecommendedProduct[]
+        -calculateFallbackScore(product, category, scene) ScoreResult
+        -scoreWithLLM(products, categories, scene) Map~string,ScoreResult~
+        -applyComplianceFeedback(products, complianceResults) RecommendedProduct[]
+    }
+
+    class AIService {
+        +call(params) AIResponse
+        +chat(messages) string
+        +chatWithTools(messages, tools, executor) AIResponse
+        +structuredOutput(messages, schema) any
+        -callDeepSeekAPI(messages, tools?) ChatCompletionResponse
+        -executeToolCall(toolCall, executor) ToolExecResult
+    }
+
+    class AgentService {
+        +chatWithReAct(message, context?, options?) AgentChatResponse
+        +getSessionHistory(sessionId) ChatSession
+        +listSessions() ChatSession[]
+        -saveSession(session) void
+        -logToolCall(log) void
+        -buildContextMessages(message, history) Message[]
+    }
+
+    class SupplierService {
+        +screenSuppliers(params) SupplierScreeningResult
+        +getSuppliersByCategory(category) Supplier[]
+        -scoreSupplier(supplier, params) number
+    }
+
+    class SceneService {
+        +getAllScenes() Scene[]
+        +getSceneById(id) Scene|null
+        +validateScene(sceneId) boolean
+        +getSceneKeywords(sceneId) string[]
+        +getRequiredPPE(sceneId) string[]
+        -loadScenes() void
+    }
+
+    class WebSearchService {
+        +search(keyword, context?) WebSearchResult
+        +getAvailableSources() string[]
+        -searchViaBocha(keyword) string|null
+        -searchViaTavily(keyword) string|null
+        -fallbackViaLLM(keyword, context) WebSearchProduct[]
+        -getCachedResult(keyword) WebSearchResult|null
+        -cacheResult(keyword, result) void
+    }
+
+    class ToolExecutor {
+        +executeTool(name, params) ToolCallResult
+        -searchProducts(params) ToolCallResult
+        -searchSuppliers(params) ToolCallResult
+        -checkCompliance(params) ToolCallResult
+        -recommendProducts(params) ToolCallResult
+        -screenSuppliers(params) ToolCallResult
+        -searchWebProducts(params) ToolCallResult
+        -generateProposal(params) ToolCallResult
+        -getComplianceRules(params) ToolCallResult
+    }
+
+    %% ===== 关系 =====
+    Product --> Supplier : belongs to
+    Product --> ComplianceRule : checked against
+    ComplianceCheckLog --> Product : references
+    ComplianceCheckLog --> Scene : references
+    ChatSession --> ToolCallLog : has many
+    AgentService --> AIService : uses
+    AgentService --> ToolExecutor : invokes
+    ComplianceService --> AIService : uses (L3)
+    ComplianceService --> SceneService : uses (L2)
+    ProductService --> ComplianceService : uses (feedback)
+    ToolExecutor --> ComplianceService : calls
+    ToolExecutor --> ProductService : calls
+    ToolExecutor --> SupplierService : calls
+    ToolExecutor --> WebSearchService : calls
+    WebSearchService --> WebSearchCache : reads/writes
+    SceneService --> Scene : manages

@@ -1,5 +1,5 @@
 import type { ParsedRequirement, ProductCategory } from './requirement'
-import type { ComplianceResult, SceneType } from './compliance'
+import type { ComplianceResult, SceneType, ComplianceCheckLog } from './compliance'
 import type { Proposal } from './proposal'
 import type { Product } from './product'
 
@@ -55,12 +55,32 @@ export interface AnalyzeRequirementResponse {
 }
 
 export interface CheckComplianceRequest {
-  products: { id: string; category: ProductCategory; name: string; quantity: number }[]
+  /** 仅传产品 id 列表，后端按 id 解析完整 Product 后执行三层裁决 */
+  products: { id: string }[]
   scene: SceneType
 }
 
 export interface CheckComplianceResponse {
   results: ComplianceResult[]
+}
+
+// ==================== 方向3：审核队列 / 复核 ====================
+
+/** 人工复核请求体 */
+export interface ResolveComplianceRequest {
+  checkLogId: string
+  decision: 'approve' | 'reject'
+  note: string
+  reviewer: string
+}
+
+export interface ResolveComplianceResponse {
+  checkLogId: string
+  status: string
+}
+
+export interface ReviewQueueResponse {
+  items: ComplianceCheckLog[]
 }
 
 export interface ProductRecommendRequest {

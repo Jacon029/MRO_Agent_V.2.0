@@ -1,0 +1,87 @@
+%% 4.1 合规裁决全流程（L1→L2→L3→仲裁→suspended/审计）
+sequenceDiagram
+    participant Client as 前端
+    participant Route as complianceRoutes
+    participant CS as ComplianceService
+    participant RE as RuleEngine
+    participant DB as Database
+    participant AI as AIService
+
+    Client->>Route: POST /api/compliance/check {products, scene}
+    Route->>Route: 参数校验
+    loop 每个产品
+        Route->>CS: checkProducts(products, scene)
+        Note over CS: ===== L1 硬规则 (确定性) =====
+        CS->>DB: getComplianceRulesByCategory(category)
+        DB-->>CS: ComplianceRule[] (含 operator/field/expectedValue)
+        CS->>RE: evaluateRule(rule, product) 逐条
+        RE-->>CS: {status, message, confidence=1.0, layer='hard_rule'}
+        Note over CS: ===== L2 场景适配 (确定性) =====
+        CS->>DB: getSceneById(scene)
+        DB-->>CS: Scene {keywords, requiredPPE}
+        CS->>CS: checkSceneAdaptation(product, scene)
+        Note over CS: layer='scene', confidence=1.0
+        Note over CS: ===== L3 AI 补充 (非确定性) =====
+        CS->>AI: chat(prompt: 完整产品信息)
+        AI-->>CS: {status, confidence, riskLevel, riskPoints, suggestions}
+        Note over CS: layer='ai', confidence=L3.confidence
+        Note over CS: ===== 仲裁 (决策2.1/2.2/2.3) =====
+        CS->>CS: adjudicate(L1, L2, L3, threshold)
+        alt baseline=='fail'
+            CS->>CS: status='fail' (AI 无权翻案)
+        else 规则矛盾(同字段 通过+失败)
+            CS->>CS: status='suspended' (triggered_by='rule')
+        else L3 高未知风险(riskLevel=high 且无覆盖规则)
+            CS->>CS: status='suspended' (triggered_by='ai')
+        else L3.confidence >= 阈值(0.85)
+            CS->>CS: L3 标记风险? upgrade(pass→warning) : baseline
+        else L3.confidence < 阈值
+            CS->>CS: status='suspended' (交人工)
+        end
+        CS->>DB: INSERT compliance_check_logs (confidence/layer/triggered_by/suspended_by/resolved=0/details)
+        CS-->>Route: ComplianceResult (含 confidence/riskPoints)
+    end
+    Route-->>Client: {success, data:{results}}
+
+%% 4.2 状态机转换流程（含 guard + Agent 回退事件）
+sequenceDiagram
+    participant UI as 前端(useAppStore)
+    participant SM as stateMachine(dispatch)
+    participant API as flowRoutes
+    participant DB as Database
+    participant Agent as AgentSidebar
+
+    UI->>SM: dispatch(event='SUBMIT_REQUIREMENT', payload)
+    SM->>SM: canTransition(state, event)?
+    alt guard 通过
+        SM-->>UI: {state: REQUIREMENT_ANALYSIS, effects:[]}
+        UI->>API: POST /api/flow/sync {sessionId, flowState}
+        API->>DB: upsertChatSessionFlowState
+    else guard 失败
+        SM-->>UI: {state: 原态, effects:['rejected:guard']}
+    end
+    Note over UI,SM: 任意已访问步骤可点击 → dispatch('GO_STEP', {step})
+    Agent->>SM: dispatch(event='REVISE_REQUIREMENT')
+    SM-->>UI: {state: REQUIREMENT_INPUT}  %% 可回溯网状
+    Note over UI,SM: COMPLIANCE_CHECK 完成且无未决 fail/suspended 阻塞<br/>→ 允许进入 PROPOSAL_OVERVIEW (suspended 允许但标注)
+
+%% 4.3 审核队列 resolve 流程（suspended→人工→审计）
+sequenceDiagram
+    participant UI as 审核队列页
+    participant RApi as reviewRoutes
+    participant AS as auditService
+    participant DB as Database
+
+    UI->>RApi: GET /api/review/queue
+    RApi->>AS: getReviewQueue()
+    AS->>DB: SELECT * FROM compliance_check_logs WHERE resolved=0 AND status='suspended'
+    DB-->>AS: ReviewQueueItem[]
+    AS-->>RApi: items
+    RApi-->>UI: 队列列表(含 product/confidence/layer/riskPoints)
+
+    UI->>RApi: POST /api/review/resolve {logId, decision, resolvedBy, resolveNote}
+    RApi->>AS: resolveReview(...)
+    AS->>DB: UPDATE compliance_check_logs SET resolved=1, resolved_by, resolved_at, resolve_note
+    Note over AS,DB: approve → 维持原 suspended 结论(已人工确认)<br/>reject → 转 fail 或退回重检
+    AS-->>RApi: {success}
+    RApi-->>UI: 队列刷新(该项消失)

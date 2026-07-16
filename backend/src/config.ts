@@ -19,6 +19,32 @@ export const LOG_LEVEL = process.env.LOG_LEVEL || 'info'
 export const DB_PATH = process.env.DB_PATH || path.resolve(__dirname, '../data/mro.db')
 
 // ============================================
+// Phase 1 新增：合规裁决 / 信任三件套 配置
+// ============================================
+
+/**
+ * 置信度门槛（决策 2.2）
+ * L3（AI）置信度低于此值即判定为 suspended，交由人工复核。
+ * 默认 0.85，部署方可按风险偏好从环境变量下调。
+ */
+export const COMPLIANCE_CONFIDENCE_THRESHOLD = Number(
+  process.env.COMPLIANCE_CONFIDENCE_THRESHOLD || '0.85'
+)
+
+/**
+ * 联网搜索缓存 TTL（秒），默认 24 小时（决策 3.2 缓存复用）。
+ */
+export const WEB_SEARCH_CACHE_TTL = Number(
+  process.env.WEB_SEARCH_CACHE_TTL || '86400'
+)
+
+/**
+ * 合规审计日志总开关（决策 3.3）。
+ * 设为 'false' 时 auditService 跳过写入（仅用于压测/调试）。
+ */
+export const COMPLIANCE_LOG_ENABLED = process.env.COMPLIANCE_LOG_ENABLED !== 'false'
+
+// ============================================
 // 启动时校验
 // ============================================
 
@@ -40,4 +66,5 @@ export function validateConfig(): void {
 
   console.log('[Config] 配置校验通过')
   console.log(`[Config] PORT=${PORT}, DEEPSEEK_API_URL=${DEEPSEEK_API_URL}, DB_PATH=${DB_PATH}, LOG_LEVEL=${LOG_LEVEL}`)
+  console.log(`[Config] COMPLIANCE_CONFIDENCE_THRESHOLD=${COMPLIANCE_CONFIDENCE_THRESHOLD}, WEB_SEARCH_CACHE_TTL=${WEB_SEARCH_CACHE_TTL}, COMPLIANCE_LOG_ENABLED=${COMPLIANCE_LOG_ENABLED}`)
 }

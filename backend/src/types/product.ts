@@ -15,4 +15,12 @@ export interface Product {
   model?: string
   applicableScenes?: string[]
   notApplicableScenes?: string[]
+  /** 库存数量 */
+  stock?: number
+  /** 交货周期（天） */
+  deliveryDays?: number
+  /** 最小起订量 */
+  minOrderQuantity?: number
+  /** 适用场景标签（scene id 列表，供规则引擎 scene 维度判定） */
+  sceneTags?: string[]
 }

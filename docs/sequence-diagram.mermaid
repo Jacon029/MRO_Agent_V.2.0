@@ -1,0 +1,145 @@
+%% 合规校验流程（三层校验）
+sequenceDiagram
+    participant Client as 前端
+    participant Route as complianceRoutes
+    participant CS as ComplianceService
+    participant SS as SceneService
+    participant DB as Database
+    participant AI as AIService
+
+    Client->>Route: POST /api/compliance/check {products, scene}
+    Route->>Route: 参数校验 (products非空, scene有效)
+
+    loop 每个产品
+        Route->>CS: checkProducts(products, scene)
+        CS->>SS: getSceneById(scene)
+        SS->>DB: SELECT * FROM scenes WHERE id = ?
+        SS-->>CS: Scene {keywords, requiredPPE}
+
+        Note over CS: ===== Layer 1: 硬规则校验 =====
+        CS->>DB: getComplianceRulesByCategory(category, scene)
+        DB-->>CS: ComplianceRule[] (含 rule_type, required_value)
+        CS->>CS: checkHardRules(product, rules)
+        Note over CS: 比对 product.certifications<br/>与 rule.requiredValue<br/>required规则未通过→fail
+
+        Note over CS: ===== Layer 2: 场景适配校验 =====
+        CS->>CS: checkSceneAdaptation(product, scene)
+        Note over CS: 检查 product.sceneTags<br/>与 scene.keywords 匹配度<br/>检查 scene.requiredPPE 覆盖
+
+        Note over CS: ===== Layer 3: AI 补充校验 =====
+        CS->>AI: structuredOutput(messages, schema)
+        Note over CS: 传入完整产品信息:<br/>name/brand/model/specs/<br/>certifications/price/scene
+        AI-->>CS: {status, suggestions, riskItems}
+
+        CS->>CS: aggregateStatus(L1+L2+L3 items)
+        CS->>DB: INSERT INTO compliance_check_logs
+        CS-->>Route: ComplianceResult
+    end
+
+    Route-->>Client: {success, data: {results}}
+
+%% 推荐流程（含合规反馈）
+sequenceDiagram
+    participant Client as 前端
+    participant Route as productRoutes
+    participant PS as ProductService
+    participant CS as ComplianceService
+    participant DB as Database
+    participant AI as DeepSeek API
+
+    Client->>Route: POST /api/products/recommend {categories, scene, complianceResults?}
+    Route->>PS: getRecommendedProducts(categories, scene, complianceResults)
+
+    PS->>DB: getAllProducts() filter by categories
+    DB-->>PS: Product[] (候选产品)
+
+    alt complianceResults 有值
+        Note over PS: 合规反馈: fail产品排除, warning降权
+        PS->>PS: applyComplianceFeedback(products, complianceResults)
+        Note over PS: fail → 移除<br/>warning → matchScore *= 0.7<br/>pass → matchScore *= 1.0
+    end
+
+    alt LLM 可用
+        PS->>AI: scoreWithLLM(products, categories, scene)
+        Note over PS: 发送产品摘要 + 场景信息<br/>请求5维评分 JSON
+        AI-->>PS: [{id, productMatch, priceMatch, ...}]
+        PS->>PS: 加权计算总分 (35/25/15/15/10)
+    else LLM 不可用
+        PS->>PS: calculateFallbackScore(product, category, scene)
+        Note over PS: 修复: positive/negative 互补<br/>positive = 场景适用词<br/>negative = 场景禁用词
+    end
+
+    PS->>PS: 排序 + slice(0,5)
+    PS-->>Route: RecommendedProduct[]
+    Route-->>Client: {success, data: {products}}
+
+%% Agent 对话流程（含会话管理+工具记录）
+sequenceDiagram
+    participant Client as 前端
+    participant Route as agentRoutes
+    participant AS as AgentService
+    participant AI as AIService
+    participant TE as ToolExecutor
+    participant DB as Database
+
+    Client->>Route: POST /api/agent/chat {message, sessionId?, context?}
+    Route->>Route: 参数校验 + 输入风控
+
+    Route->>AS: chatWithReAct(message, context, options)
+
+    alt sessionId 存在
+        AS->>DB: SELECT * FROM chat_sessions WHERE id = ?
+        DB-->>AS: ChatSession (历史消息)
+        AS->>AS: buildContextMessages(message, history)
+    else sessionId 不存在
+        AS->>AS: 创建新会话
+    end
+
+    AS->>AI: chatWithTools(messages, agentTools, executor)
+
+    loop ReAct 循环 (max 5)
+        AI->>AI: 推理 + 决策是否调用工具
+
+        alt 需要调用工具
+            AI-->>AS: tool_calls [{name, arguments}]
+            loop 每个工具调用
+                AS->>TE: executeTool(name, params)
+                TE->>TE: 执行工具逻辑
+                TE->>DB: INSERT INTO tool_call_logs
+                TE-->>AS: ToolCallResult
+                AS->>AS: 记录到 toolCallRecords
+            end
+            AS-->>AI: tool results (继续循环)
+        else 无需调用工具
+            AI-->>AS: 最终回复内容
+        end
+    end
+
+    AS->>DB: INSERT/UPDATE chat_sessions (会话持久化)
+    AS-->>Route: AgentChatResponse {response, toolCalls, sessionId}
+    Route-->>Client: {success, data: {response, toolCalls, sessionId}}
+
+%% 场景动态加载流程
+sequenceDiagram
+    participant Client as 前端
+    participant Route as SceneRoutes
+    participant SS as SceneService
+    participant DB as Database
+
+    Note over SS: 启动时预加载场景到内存缓存
+
+    Client->>Route: GET /api/scenes
+    Route->>SS: getAllScenes()
+    SS->>DB: SELECT * FROM scenes
+    DB-->>SS: Scene[]
+    SS->>SS: 缓存到内存 Map
+    SS-->>Route: Scene[]
+    Route-->>Client: {success, data: {scenes}}
+
+    Note over Client: 前端使用场景列表渲染下拉框<br/>替代硬编码枚举
+
+    Client->>Route: POST /api/compliance/check {products, scene: "chemical"}
+    Route->>SS: validateScene("chemical")
+    SS->>SS: 检查内存缓存
+    SS-->>Route: true
+    Route->>Route: 继续合规校验流程

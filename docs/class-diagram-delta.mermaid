@@ -1,0 +1,95 @@
+classDiagram
+    direction TB
+
+    class ComplianceRule {
+        +string id
+        +string name
+        +ProductCategory category
+        +string standard
+        +string description
+        +boolean isRequired
+        +RuleOperator operator
+        +string field
+        +string|string[]|number expectedValue
+    }
+
+    class ComplianceCheckItem {
+        +string ruleId
+        +string ruleName
+        +string standard
+        +ComplianceStatus status
+        +string message
+        +RuleLevel level
+        +number confidence
+        +'hard_rule'|'scene'|'ai' layer
+    }
+
+    class ComplianceResult {
+        +string productId
+        +string productName
+        +ProductCategory category
+        +ComplianceStatus status
+        +number confidence
+        +ComplianceCheckItem[] checks
+        +string[] suggestions
+        +string[] riskPoints
+    }
+
+    class ComplianceCheckLog {
+        +string id
+        +string productId
+        +string scene
+        +ComplianceStatus status
+        +number confidence
+        +'hard_rule'|'scene'|'ai' layer
+        +'rule'|'ai'|'human' triggeredBy
+        +string suspendedBy
+        +boolean resolved
+        +string resolvedBy
+        +string resolvedAt
+        +string resolveNote
+        +string detailsJson
+        +string createdAt
+    }
+
+    class ToolCallLog {
+        +string id
+        +string sessionId
+        +string toolName
+        +string argumentsJson
+        +string resultJson
+        +boolean success
+        +string error
+        +number durationMs
+        +string createdAt
+    }
+
+    class ChatSession {
+        +string id
+        +string title
+        +string messagesJson
+        +string contextJson
+        +string createdAt
+        +string updatedAt
+    }
+
+    class Scene {
+        +string id
+        +string name
+        +string description
+        +string[] keywords
+        +string[] requiredPPE
+    }
+
+    class FlowState {
+        +FlowStateName state
+        +number step
+        +number[] visited
+        +string[] history
+        +SuspendedItem[] suspendedItems
+        +string[] reviewQueue
+    }
+
+    ComplianceResult --> ComplianceCheckItem : contains
+    ComplianceCheckLog --> ComplianceResult : details(快照)
+    ChatSession --> FlowState : context.flowState

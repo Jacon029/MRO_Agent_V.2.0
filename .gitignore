@@ -56,3 +56,6 @@ crawler/.venv/
 crawler/venv/
 *.py[cod]
 __pycache__/
+
+# WorkBuddy 本地记忆与运行时（不入库）
+.workbuddy/

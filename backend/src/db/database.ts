@@ -1,6 +1,12 @@
 /**
  * 数据库初始化和 CRUD 操作
  * 使用 better-sqlite3（同步 API，零依赖）
+ *
+ * Phase 1 增量：
+ * - 新增 scenes / chat_sessions / tool_call_logs / web_search_cache / compliance_check_logs 表
+ * - products / compliance_rules / suppliers 增加字段列（经 runMigrations 幂等迁移）
+ * - compliance_check_logs 具备全部审计列（confidence/layer/triggered_by/suspended_by/resolved...）
+ * - 导出 insertComplianceCheckLog / getReviewQueue / resolveComplianceCheck / insertToolCallLog（供 T07/T03 调用）
  */
 
 import Database from 'better-sqlite3'
@@ -9,7 +15,8 @@ import fs from 'fs'
 import { DB_PATH } from '../config'
 import type { Product } from '../types/product'
 import type { Supplier } from '../types/supplier'
-import type { ComplianceRule } from '../types/compliance'
+import type { ComplianceRule, ComplianceStatus, ComplianceCheckLog, LogComplianceCheckParams, Scene } from '../types/compliance'
+import type { ToolCallLog } from '../types/agent'
 import type { ProductCategory } from '../types/requirement'
 
 // ============================================
@@ -34,9 +41,197 @@ export function getDb(): Database.Database {
     const schema = fs.readFileSync(schemaPath, 'utf-8')
     db.exec(schema)
 
+    // 幂等迁移：新增列 / 放宽 CHECK 约束
+    runMigrations()
+
     console.log(`[Database] 数据库已初始化: ${DB_PATH}`)
   }
   return db
+}
+
+// ============================================
+// 幂等迁移（保证可重复运行）
+// ============================================
+
+function runMigrations(): void {
+  const conn = getDb()
+  const hasColumn = (table: string, column: string): boolean => {
+    const row = conn.prepare('SELECT COUNT(*) as c FROM pragma_table_info(?) WHERE name = ?').get(table, column) as any
+    return row.c > 0
+  }
+  const tableExists = (table: string): boolean =>
+    !!conn.prepare("SELECT 1 FROM sqlite_master WHERE name = ? AND type = 'table'").get(table)
+  const colExists = (table: string, column: string): boolean =>
+    (conn.prepare('SELECT COUNT(*) as c FROM pragma_table_info(?) WHERE name = ?').get(table, column) as any).c > 0
+
+  /**
+   * 确保某张「新增表」结构完整：若表不存在则创建；若表存在但缺少关键列（来自旧库残余的残缺版本），
+   * 则整表重建。新增表数据均可在 seed / 运行时重建，故重建安全。
+   */
+  const ensureTable = (table: string, sentinel: string, createSql: string): void => {
+    if (tableExists(table)) {
+      if (!colExists(table, sentinel)) {
+        conn.exec(`DROP TABLE ${table}`)
+        conn.exec(createSql)
+      }
+    } else {
+      conn.exec(createSql)
+    }
+  }
+
+  // ---- 5 张新增表：确保结构完整（兼容旧库残缺版本） ----
+  ensureTable('scenes', 'required_ppe', `
+    CREATE TABLE scenes (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      label TEXT DEFAULT '',
+      description TEXT DEFAULT '',
+      keywords TEXT NOT NULL DEFAULT '[]',
+      required_ppe TEXT NOT NULL DEFAULT '[]',
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    )
+  `)
+  ensureTable('chat_sessions', 'context', `
+    CREATE TABLE chat_sessions (
+      id TEXT PRIMARY KEY,
+      title TEXT DEFAULT '',
+      context TEXT NOT NULL DEFAULT '{}',
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    )
+  `)
+  ensureTable('tool_call_logs', 'triggered_by', `
+    CREATE TABLE tool_call_logs (
+      id TEXT PRIMARY KEY,
+      tool_name TEXT NOT NULL,
+      input_summary TEXT DEFAULT '',
+      output TEXT DEFAULT '',
+      duration_ms INTEGER NOT NULL DEFAULT 0,
+      success INTEGER NOT NULL DEFAULT 1,
+      error TEXT DEFAULT '',
+      triggered_by TEXT DEFAULT '',
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    )
+  `)
+  ensureTable('web_search_cache', 'expires_at', `
+    CREATE TABLE web_search_cache (
+      id TEXT PRIMARY KEY,
+      query TEXT NOT NULL,
+      result TEXT NOT NULL DEFAULT '{}',
+      expires_at TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    )
+  `)
+  ensureTable('compliance_check_logs', 'suspended_by', `
+    CREATE TABLE compliance_check_logs (
+      id TEXT PRIMARY KEY,
+      product_id TEXT,
+      scene TEXT DEFAULT '',
+      status TEXT CHECK(status IN ('pass','warning','fail','suspended')),
+      checks TEXT DEFAULT '[]',
+      suggestions TEXT DEFAULT '[]',
+      confidence REAL DEFAULT 0,
+      layer TEXT DEFAULT '',
+      triggered_by TEXT DEFAULT '',
+      suspended_by TEXT DEFAULT NULL,
+      resolved INTEGER DEFAULT 0,
+      resolved_by TEXT DEFAULT NULL,
+      resolved_at TEXT DEFAULT NULL,
+      resolve_note TEXT DEFAULT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    )
+  `)
+
+  // ---- products 新列 ----
+  if (!hasColumn('products', 'stock')) conn.exec('ALTER TABLE products ADD COLUMN stock INTEGER DEFAULT 0')
+  if (!hasColumn('products', 'delivery_days')) conn.exec('ALTER TABLE products ADD COLUMN delivery_days INTEGER DEFAULT 0')
+  if (!hasColumn('products', 'min_order_quantity')) conn.exec('ALTER TABLE products ADD COLUMN min_order_quantity INTEGER DEFAULT 1')
+  if (!hasColumn('products', 'scene_tags')) conn.exec("ALTER TABLE products ADD COLUMN scene_tags TEXT DEFAULT '[]'")
+
+  // ---- compliance_rules 新列 ----
+  if (!hasColumn('compliance_rules', 'scene')) conn.exec("ALTER TABLE compliance_rules ADD COLUMN scene TEXT DEFAULT ''")
+  if (!hasColumn('compliance_rules', 'rule_type')) conn.exec("ALTER TABLE compliance_rules ADD COLUMN rule_type TEXT DEFAULT 'certification'")
+  if (!hasColumn('compliance_rules', 'required_value')) conn.exec("ALTER TABLE compliance_rules ADD COLUMN required_value TEXT DEFAULT ''")
+  if (!hasColumn('compliance_rules', 'operator')) conn.exec("ALTER TABLE compliance_rules ADD COLUMN operator TEXT DEFAULT 'contains'")
+
+  // ---- suppliers 新列 ----
+  if (!hasColumn('suppliers', 'delivery_regions')) conn.exec("ALTER TABLE suppliers ADD COLUMN delivery_regions TEXT DEFAULT '[]'")
+  if (!hasColumn('suppliers', 'lead_time_days')) conn.exec('ALTER TABLE suppliers ADD COLUMN lead_time_days INTEGER DEFAULT 0')
+  if (!hasColumn('suppliers', 'min_order_amount')) conn.exec('ALTER TABLE suppliers ADD COLUMN min_order_amount INTEGER DEFAULT 0')
+
+  // ---- 放宽 products.compliance_status 的 CHECK 以允许 'suspended' ----
+  const productsSql = (conn.prepare("SELECT sql FROM sqlite_master WHERE name = 'products' AND type = 'table'").get() as any)?.sql || ''
+  if (productsSql && !productsSql.includes('suspended')) {
+    conn.exec(`
+      CREATE TABLE products_new (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        category TEXT NOT NULL CHECK(category IN ('gloves','helmet','shoes','clothing','accessories')),
+        specifications TEXT NOT NULL DEFAULT '{}',
+        certifications TEXT NOT NULL DEFAULT '[]',
+        price REAL NOT NULL DEFAULT 0,
+        supplier_id TEXT NOT NULL,
+        compliance_status TEXT DEFAULT 'pass' CHECK(compliance_status IN ('pass','warning','fail','suspended')),
+        brand TEXT DEFAULT '',
+        model TEXT DEFAULT '',
+        applicable_scenes TEXT DEFAULT '[]',
+        not_applicable_scenes TEXT DEFAULT '[]',
+        description TEXT DEFAULT '',
+        image_url TEXT DEFAULT '',
+        stock INTEGER DEFAULT 0,
+        delivery_days INTEGER DEFAULT 0,
+        min_order_quantity INTEGER DEFAULT 1,
+        scene_tags TEXT DEFAULT '[]',
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+        FOREIGN KEY (supplier_id) REFERENCES suppliers(id)
+      );
+      INSERT INTO products_new
+        (id, name, category, specifications, certifications, price, supplier_id, compliance_status, brand, model, applicable_scenes, not_applicable_scenes, description, image_url, stock, delivery_days, min_order_quantity, scene_tags, created_at, updated_at)
+        SELECT id, name, category, specifications, certifications, price, supplier_id, compliance_status, brand, model, applicable_scenes, not_applicable_scenes, description, image_url, stock, delivery_days, min_order_quantity, scene_tags, created_at, updated_at
+        FROM products;
+      DROP TABLE products;
+      ALTER TABLE products_new RENAME TO products;
+      CREATE INDEX IF NOT EXISTS idx_products_category ON products(category);
+      CREATE INDEX IF NOT EXISTS idx_products_supplier ON products(supplier_id);
+    `)
+  }
+}
+
+// ============================================
+// 场景 CRUD（方向1/方向2）
+// ============================================
+
+export function getAllScenes(): Scene[] {
+  const rows = getDb().prepare('SELECT * FROM scenes ORDER BY id').all() as any[]
+  return rows.map(rowToScene)
+}
+
+export function getSceneById(id: string): Scene | null {
+  const row = getDb().prepare('SELECT * FROM scenes WHERE id = ?').get(id) as any
+  return row ? rowToScene(row) : null
+}
+
+export function insertScene(scene: Scene): void {
+  getDb().prepare(`
+    INSERT OR REPLACE INTO scenes (id, name, label, description, keywords, required_ppe)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `).run(
+    scene.id, scene.name, scene.label, scene.description || '',
+    JSON.stringify(scene.keywords || []),
+    JSON.stringify(scene.requiredPPE || [])
+  )
+}
+
+function rowToScene(row: any): Scene {
+  return {
+    id: row.id,
+    name: row.name,
+    label: row.label,
+    description: row.description || undefined,
+    keywords: JSON.parse(row.keywords || '[]'),
+    requiredPPE: JSON.parse(row.required_ppe || '[]')
+  }
 }
 
 // ============================================
@@ -62,12 +257,16 @@ export function getSuppliersByCategory(category: ProductCategory): Supplier[] {
 
 export function insertSupplier(s: Supplier): void {
   getDb().prepare(`
-    INSERT OR REPLACE INTO suppliers (id, name, certifications, rating, main_categories, contact_phone, contact_email, contact_address)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT OR REPLACE INTO suppliers
+      (id, name, certifications, rating, main_categories, delivery_regions, lead_time_days, min_order_amount, contact_phone, contact_email, contact_address)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     s.id, s.name,
     JSON.stringify(s.certifications), s.rating,
     JSON.stringify(s.mainCategories),
+    JSON.stringify(s.deliveryRegions || []),
+    s.leadTimeDays ?? 0,
+    s.minOrderAmount ?? 0,
     s.contact?.phone || '', s.contact?.email || '', s.contact?.address || ''
   )
 }
@@ -79,6 +278,9 @@ function rowToSupplier(row: any): Supplier {
     certifications: JSON.parse(row.certifications || '[]'),
     rating: row.rating,
     mainCategories: JSON.parse(row.main_categories || '[]'),
+    deliveryRegions: JSON.parse(row.delivery_regions || '[]'),
+    leadTimeDays: row.lead_time_days ?? 0,
+    minOrderAmount: row.min_order_amount ?? 0,
     contact: {
       phone: row.contact_phone || undefined,
       email: row.contact_email || undefined,
@@ -95,6 +297,9 @@ export function getAllProducts(): Product[] {
   const rows = getDb().prepare(`
     SELECT p.*, s.name as supplier_name, s.certifications as supplier_certs,
            s.rating as supplier_rating, s.main_categories as supplier_cats,
+           s.delivery_regions as supplier_delivery_regions,
+           s.lead_time_days as supplier_lead_time_days,
+           s.min_order_amount as supplier_min_order_amount,
            s.contact_phone, s.contact_email, s.contact_address
     FROM products p
     JOIN suppliers s ON p.supplier_id = s.id
@@ -107,6 +312,9 @@ export function getProductById(id: string): Product | null {
   const row = getDb().prepare(`
     SELECT p.*, s.name as supplier_name, s.certifications as supplier_certs,
            s.rating as supplier_rating, s.main_categories as supplier_cats,
+           s.delivery_regions as supplier_delivery_regions,
+           s.lead_time_days as supplier_lead_time_days,
+           s.min_order_amount as supplier_min_order_amount,
            s.contact_phone, s.contact_email, s.contact_address
     FROM products p
     JOIN suppliers s ON p.supplier_id = s.id
@@ -119,6 +327,9 @@ export function getProductsByCategory(category: ProductCategory): Product[] {
   const rows = getDb().prepare(`
     SELECT p.*, s.name as supplier_name, s.certifications as supplier_certs,
            s.rating as supplier_rating, s.main_categories as supplier_cats,
+           s.delivery_regions as supplier_delivery_regions,
+           s.lead_time_days as supplier_lead_time_days,
+           s.min_order_amount as supplier_min_order_amount,
            s.contact_phone, s.contact_email, s.contact_address
     FROM products p
     JOIN suppliers s ON p.supplier_id = s.id
@@ -136,6 +347,9 @@ export function searchProducts(params: {
   let sql = `
     SELECT p.*, s.name as supplier_name, s.certifications as supplier_certs,
            s.rating as supplier_rating, s.main_categories as supplier_cats,
+           s.delivery_regions as supplier_delivery_regions,
+           s.lead_time_days as supplier_lead_time_days,
+           s.min_order_amount as supplier_min_order_amount,
            s.contact_phone, s.contact_email, s.contact_address
     FROM products p
     JOIN suppliers s ON p.supplier_id = s.id
@@ -170,8 +384,8 @@ export function insertProduct(p: Product): void {
     INSERT OR REPLACE INTO products
       (id, name, category, specifications, certifications, price, supplier_id,
        compliance_status, brand, model, applicable_scenes, not_applicable_scenes,
-       description, image_url)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       description, image_url, stock, delivery_days, min_order_quantity, scene_tags)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     p.id, p.name, p.category,
     JSON.stringify(p.specifications || {}),
@@ -181,7 +395,9 @@ export function insertProduct(p: Product): void {
     p.brand || '', p.model || '',
     JSON.stringify(p.applicableScenes || []),
     JSON.stringify(p.notApplicableScenes || []),
-    p.description || '', p.imageUrl || ''
+    p.description || '', p.imageUrl || '',
+    p.stock ?? 0, p.deliveryDays ?? 0, p.minOrderQuantity ?? 1,
+    JSON.stringify(p.sceneTags || [])
   )
 }
 
@@ -199,6 +415,9 @@ function rowToProduct(row: any): Product {
       certifications: JSON.parse(row.supplier_certs || '[]'),
       rating: row.supplier_rating,
       mainCategories: JSON.parse(row.supplier_cats || '[]'),
+      deliveryRegions: JSON.parse(row.supplier_delivery_regions || '[]'),
+      leadTimeDays: row.supplier_lead_time_days ?? 0,
+      minOrderAmount: row.supplier_min_order_amount ?? 0,
       contact: {
         phone: row.contact_phone || undefined,
         email: row.contact_email || undefined,
@@ -211,7 +430,11 @@ function rowToProduct(row: any): Product {
     applicableScenes: JSON.parse(row.applicable_scenes || '[]'),
     notApplicableScenes: JSON.parse(row.not_applicable_scenes || '[]'),
     description: row.description || undefined,
-    imageUrl: row.image_url || undefined
+    imageUrl: row.image_url || undefined,
+    stock: row.stock ?? 0,
+    deliveryDays: row.delivery_days ?? 0,
+    minOrderQuantity: row.min_order_quantity ?? 1,
+    sceneTags: JSON.parse(row.scene_tags || '[]')
   }
 }
 
@@ -233,9 +456,13 @@ export function getComplianceRulesByCategory(category: ProductCategory): Complia
 
 export function insertComplianceRule(r: ComplianceRule): void {
   getDb().prepare(`
-    INSERT OR REPLACE INTO compliance_rules (id, name, category, standard, description, is_required)
-    VALUES (?, ?, ?, ?, ?, ?)
-  `).run(r.id, r.name, r.category, r.standard, r.description, r.isRequired ? 1 : 0)
+    INSERT OR REPLACE INTO compliance_rules
+      (id, name, category, standard, description, is_required, scene, rule_type, required_value, operator)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    r.id, r.name, r.category, r.standard, r.description, r.isRequired ? 1 : 0,
+    r.scene || '', r.ruleType || 'certification', r.requiredValue || '', r.operator || 'contains'
+  )
 }
 
 function rowToComplianceRule(row: any): ComplianceRule {
@@ -245,7 +472,116 @@ function rowToComplianceRule(row: any): ComplianceRule {
     category: row.category,
     standard: row.standard,
     description: row.description,
-    isRequired: row.is_required === 1
+    isRequired: row.is_required === 1,
+    scene: row.scene || '',
+    ruleType: row.rule_type || 'certification',
+    requiredValue: row.required_value || '',
+    operator: row.operator || 'contains'
+  }
+}
+
+// ============================================
+// 工具调用审计日志（决策 3.3，供 T03 调用）
+// ============================================
+
+export function insertToolCallLog(log: ToolCallLog): void {
+  getDb().prepare(`
+    INSERT INTO tool_call_logs
+      (id, tool_name, input_summary, output, duration_ms, success, error, triggered_by, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    log.id, log.toolName, log.inputSummary, log.output, log.durationMs,
+    log.success ? 1 : 0, log.error || null, log.triggeredBy || null, log.createdAt
+  )
+}
+
+// ============================================
+// 合规审计日志（方向3 信任三件套）
+// ============================================
+
+/**
+ * 写入一条合规审计日志（审计列全量）。返回生成的日志 ID。
+ * 供 auditService.logComplianceCheck 调用。
+ */
+export function insertComplianceCheckLog(params: LogComplianceCheckParams): string {
+  const id = `ccl_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
+  getDb().prepare(`
+    INSERT INTO compliance_check_logs
+      (id, product_id, scene, status, checks, suggestions, confidence, layer, triggered_by, suspended_by, resolved, resolved_by, resolved_at, resolve_note, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    id,
+    params.productId, params.scene, params.status,
+    JSON.stringify(params.checks || []),
+    JSON.stringify(params.suggestions || []),
+    params.confidence,
+    params.layer,
+    params.triggeredBy,
+    params.suspendedBy ?? null,
+    params.resolved ? 1 : 0,
+    params.resolvedBy ?? null,
+    params.resolvedAt ?? null,
+    params.resolveNote ?? null,
+    new Date().toISOString()
+  )
+  return id
+}
+
+/**
+ * 审核队列：status='suspended' AND resolved=0 的全部待办。
+ */
+export function getReviewQueue(): ComplianceCheckLog[] {
+  const rows = getDb().prepare(`
+    SELECT * FROM compliance_check_logs
+    WHERE status = 'suspended' AND resolved = 0
+    ORDER BY created_at DESC
+  `).all() as any[]
+  return rows.map(rowToComplianceCheckLog)
+}
+
+/**
+ * 人工复核一条挂起日志。
+ * - approve：保留原结论。
+ * - reject：将结论置为 'fail'（决策 2.3：退出推荐）。
+ * 返回复核后的 status。
+ */
+export function resolveComplianceCheck(
+  id: string,
+  decision: 'approve' | 'reject',
+  note: string,
+  reviewer: string
+): { status: ComplianceStatus } {
+  const conn = getDb()
+  const row = conn.prepare('SELECT status FROM compliance_check_logs WHERE id = ?').get(id) as any
+  if (!row) {
+    throw new Error(`合规审计日志不存在: ${id}`)
+  }
+  const newStatus: ComplianceStatus = decision === 'approve' ? row.status : 'fail'
+  conn.prepare(`
+    UPDATE compliance_check_logs
+    SET resolved = 1, resolved_by = ?, resolved_at = ?, resolve_note = ?, status = ?
+    WHERE id = ?
+  `).run(reviewer, new Date().toISOString(), note, newStatus, id)
+  return { status: newStatus }
+}
+
+function rowToComplianceCheckLog(row: any): ComplianceCheckLog {
+  return {
+    id: row.id,
+    productId: row.product_id,
+    scene: row.scene,
+    status: row.status,
+    checks: JSON.parse(row.checks || '[]'),
+    suggestions: JSON.parse(row.suggestions || '[]'),
+    confidence: row.confidence,
+    layer: row.layer,
+    triggeredBy: row.triggered_by,
+    suspendedBy: row.suspended_by ?? null,
+    resolved: row.resolved === 1,
+    resolvedBy: row.resolved_by ?? null,
+    resolvedAt: row.resolved_at ?? null,
+    resolveNote: row.resolve_note ?? null,
+    createdAt: row.created_at
   }
 }
 
@@ -253,12 +589,13 @@ function rowToComplianceRule(row: any): ComplianceRule {
 // 统计查询
 // ============================================
 
-export function getStats(): { products: number; suppliers: number; rules: number } {
-  const db = getDb()
+export function getStats(): { products: number; suppliers: number; rules: number; scenes: number } {
+  const conn = getDb()
   return {
-    products: (db.prepare('SELECT COUNT(*) as c FROM products').get() as any).c,
-    suppliers: (db.prepare('SELECT COUNT(*) as c FROM suppliers').get() as any).c,
-    rules: (db.prepare('SELECT COUNT(*) as c FROM compliance_rules').get() as any).c
+    products: (conn.prepare('SELECT COUNT(*) as c FROM products').get() as any).c,
+    suppliers: (conn.prepare('SELECT COUNT(*) as c FROM suppliers').get() as any).c,
+    rules: (conn.prepare('SELECT COUNT(*) as c FROM compliance_rules').get() as any).c,
+    scenes: (conn.prepare('SELECT COUNT(*) as c FROM scenes').get() as any).c
   }
 }
 
@@ -277,17 +614,17 @@ export function getNextProposalSequence(): string {
   const d = String(today.getDate()).padStart(2, '0')
   const dateStr = `${y}${m}${d}`
 
-  const db = getDb()
-  const row = db.prepare(
+  const conn = getDb()
+  const row = conn.prepare(
     'SELECT last_seq FROM proposal_sequences WHERE date = ?'
   ).get(dateStr) as { last_seq: number } | undefined
 
   const nextSeq = row ? row.last_seq + 1 : 1
 
   if (row) {
-    db.prepare('UPDATE proposal_sequences SET last_seq = ? WHERE date = ?').run(nextSeq, dateStr)
+    conn.prepare('UPDATE proposal_sequences SET last_seq = ? WHERE date = ?').run(nextSeq, dateStr)
   } else {
-    db.prepare('INSERT INTO proposal_sequences (date, last_seq) VALUES (?, ?)').run(dateStr, nextSeq)
+    conn.prepare('INSERT INTO proposal_sequences (date, last_seq) VALUES (?, ?)').run(dateStr, nextSeq)
   }
 
   return `PR-${dateStr}-${String(nextSeq).padStart(3, '0')}`

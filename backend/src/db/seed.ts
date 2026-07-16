@@ -1,14 +1,24 @@
 /**
  * 种子数据脚本 — 从现有 TS 数据文件导入到 SQLite
  * 运行方式：npx ts-node src/db/seed.ts
+ *
+ * Phase 1 增量：新增 scenes 导入；所有导入使用 INSERT OR REPLACE（幂等）。
  */
 
-import { getDb, insertSupplier, insertProduct, insertComplianceRule, getStats } from './database'
+import { getDb, insertSupplier, insertProduct, insertComplianceRule, insertScene, getStats } from './database'
 import { suppliers } from '../data/suppliers'
 import { products } from '../data/products'
 import { complianceRules } from '../data/rules'
+import { scenes } from '../data/scenes'
 
 console.log('[Seed] 开始导入种子数据...\n')
+
+// 0. 导入场景
+console.log(`[Seed] 导入 ${scenes.length} 条场景数据...`)
+for (const sc of scenes) {
+  insertScene(sc)
+}
+console.log('  ✓ 场景导入完成')
 
 // 1. 导入供应商
 console.log(`[Seed] 导入 ${suppliers.length} 条供应商数据...`)
@@ -34,21 +44,31 @@ console.log('  ✓ 产品导入完成')
 // 4. 统计
 console.log('\n[Seed] 导入完成，数据库统计：')
 const stats = getStats()
-console.log(`  产品: ${stats.products}`)
+console.log(`  场景:   ${stats.scenes}`)
+console.log(`  产品:   ${stats.products}`)
 console.log(`  供应商: ${stats.suppliers}`)
 console.log(`  合规规则: ${stats.rules}`)
 
 // 5. 验证
-if (stats.products !== products.length) {
-  console.error(`  ⚠ 产品数量不匹配！期望 ${products.length}，实际 ${stats.products}`)
+let failed = false
+function assertEqual(label: string, actual: number, expected: number): void {
+  if (actual !== expected) {
+    console.error(`  ⚠ ${label} 数量不匹配！期望 ${expected}，实际 ${actual}`)
+    failed = true
+  }
+}
+
+assertEqual('场景', stats.scenes, scenes.length)
+assertEqual('产品', stats.products, products.length)
+assertEqual('供应商', stats.suppliers, suppliers.length)
+assertEqual('合规规则', stats.rules, complianceRules.length)
+
+if (failed) {
   process.exit(1)
 }
-if (stats.suppliers !== suppliers.length) {
-  console.error(`  ⚠ 供应商数量不匹配！期望 ${suppliers.length}，实际 ${stats.suppliers}`)
-  process.exit(1)
-}
-if (stats.rules !== complianceRules.length) {
-  console.error(`  ⚠ 合规规则数量不匹配！期望 ${complianceRules.length}，实际 ${stats.rules}`)
+
+if (stats.products < 200) {
+  console.error(`  ⚠ 产品数量不足 200（实际 ${stats.products}），Phase 1 要求 200+`)
   process.exit(1)
 }
 
