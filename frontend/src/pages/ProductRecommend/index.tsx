@@ -2,6 +2,7 @@ import { Card, Tag, Button, Space, Typography, Row, Col, Alert, Drawer, List, Sp
 import { useRequirementStore } from '@/stores/useRequirementStore'
 import { useProposalStore } from '@/stores/useProposalStore'
 import { useAppStore } from '@/stores/useAppStore'
+import { useFlow } from '@/hooks/useFlow'
 import { proposalService } from '@/services/proposalService'
 import type { RecommendedProduct } from '@/services/types'
 import { useProductRecommend } from '@/hooks/useProductRecommend'
@@ -21,7 +22,8 @@ interface SelectedProduct extends RecommendedProduct {
 const ProductRecommendPage: React.FC = () => {
   const { parsedRequirement } = useRequirementStore()
   const { setProposal } = useProposalStore()
-  const { setCurrentStep, setError, setLoading: setAppLoading } = useAppStore()
+  const { setError, setLoading: setAppLoading } = useAppStore()
+  const { advance, canAdvance } = useFlow()
   const { loading: loadProductsLoading, error: productError, products, getRecommended } = useProductRecommend()
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [selectedProducts, setSelectedProducts] = useState<SelectedProduct[]>([])
@@ -99,7 +101,7 @@ const ProductRecommendPage: React.FC = () => {
   }
 
   const handleBack = () => {
-    setCurrentStep(3)
+    void advance('BACK')
   }
 
   const handleContinue = async () => {
@@ -123,7 +125,7 @@ const ProductRecommendPage: React.FC = () => {
 
       if (response.success && response.data?.proposal) {
         setProposal(response.data.proposal)
-        setCurrentStep(5)
+        void advance('NEXT')
       } else {
         setError(response.error?.message || '生成方案失败')
       }
@@ -141,7 +143,7 @@ const ProductRecommendPage: React.FC = () => {
         <EmptyState 
           description="暂无需求信息，请先完成需求分析" 
           buttonText="去输入需求"
-          onButtonClick={() => setCurrentStep(1)}
+          onButtonClick={() => void advance('REVISE_REQUIREMENT')}
         />
       </Card>
     )
@@ -201,7 +203,11 @@ const ProductRecommendPage: React.FC = () => {
 
             <Space className="page-actions">
               <Button onClick={handleBack}>返回</Button>
-              <Button type="primary" onClick={handleContinue} disabled={selectedProducts.length === 0}>
+              <Button
+                type="primary"
+                onClick={handleContinue}
+                disabled={selectedProducts.length === 0 || !canAdvance('NEXT')}
+              >
                 生成采购方案
               </Button>
             </Space>

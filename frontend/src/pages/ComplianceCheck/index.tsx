@@ -3,9 +3,12 @@ import type { ColumnsType } from 'antd/es/table'
 import { useRequirementStore } from '@/stores/useRequirementStore'
 import { useProposalStore } from '@/stores/useProposalStore'
 import { useAppStore } from '@/stores/useAppStore'
+import { useFlow } from '@/hooks/useFlow'
 import type { ComplianceStatus, ComplianceResult } from '@/types/compliance'
 import { useComplianceCheck } from '@/hooks/useComplianceCheck'
 import { sceneTags, categoryLabels, statusConfig } from '@/constants'
+import { summarizeCompliance } from '@/utils/compliance'
+import ComplianceBadge from '@/components/ComplianceBadge'
 import LoadingSpinner from '@/components/LoadingSpinner'
 import ErrorAlert from '@/components/ErrorAlert'
 import EmptyState from '@/components/EmptyState'
@@ -16,13 +19,15 @@ const { Title } = Typography
 const ComplianceCheckPage: React.FC = () => {
   const { parsedRequirement } = useRequirementStore()
   const { setComplianceResults } = useProposalStore()
-  const { setCurrentStep, setError } = useAppStore()
+  const { setError } = useAppStore()
+  const { advance, patchContext } = useFlow()
   const { loading: checking, error, results, check } = useComplianceCheck()
 
   useEffect(() => {
     if (parsedRequirement && parsedRequirement.products.length > 0) {
-      handleCheck()
+      void handleCheck()
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const handleCheck = async () => {
@@ -37,43 +42,42 @@ const ComplianceCheckPage: React.FC = () => {
       quantity: p.quantity
     }))
 
-    const success = await check(products, parsedRequirement.scene)
-    if (success) {
-      setComplianceResults(results)
+    const data = await check(products, parsedRequirement.scene)
+    if (data) {
+      // 同步守卫上下文：未决 fail 阻塞方案概览；suspended 放行
+      patchContext({
+        hasBlockingFail: data.some((r) => r.status === 'fail'),
+        hasSuspended: data.some((r) => r.status === 'suspended'),
+      })
+      setComplianceResults(data)
     }
   }
 
   const handleBack = () => {
-    setCurrentStep(2)
+    void advance('BACK')
   }
 
   const handleContinue = () => {
-    setCurrentStep(4)
+    // 进入供应商筛选：fail 不在此阻塞（方案概览处由守卫拦截）；suspended 放行
+    void advance('NEXT')
   }
 
   if (!parsedRequirement) {
     return (
       <Card>
-        <EmptyState 
-          description="暂无分析结果，请先完成需求分析" 
+        <EmptyState
+          description="暂无分析结果，请先完成需求分析"
           buttonText="去输入需求"
-          onButtonClick={() => setCurrentStep(1)}
+          onButtonClick={() => void advance('REVISE_REQUIREMENT')}
         />
       </Card>
     )
   }
 
-  const passCount = results.filter(r => r.status === 'pass').length
-  const warningCount = results.filter(r => r.status === 'warning').length
-  const failCount = results.filter(r => r.status === 'fail').length
-  const passRate = results.length > 0 ? Math.round((passCount / results.length) * 100) : 0
+  const summary = summarizeCompliance(results)
 
   const checkColumns: ColumnsType<ComplianceResult['checks'][0]> = [
-    {
-      title: '规则名称',
-      dataIndex: 'ruleName',
-      key: 'ruleName'
-    },
+    { title: '规则名称', dataIndex: 'ruleName', key: 'ruleName' },
     {
       title: '标准',
       dataIndex: 'standard',
@@ -114,30 +118,48 @@ const ComplianceCheckPage: React.FC = () => {
         {checking ? (
           <LoadingSpinner tip="AI 正在分析产品合规性，预计需要 10-30 秒" />
         ) : error ? (
-          <ErrorAlert 
-            message="合规校验失败" 
-            description={error} 
-            onRetry={handleCheck} 
+          <ErrorAlert
+            message="合规校验失败"
+            description={error}
+            onRetry={() => void handleCheck()}
           />
         ) : results.length > 0 ? (
           <>
             <div style={{ marginBottom: 16 }}>
               <Title level={5}>校验结果</Title>
-              <Space size="large">
+              <Space size="large" wrap>
                 <Tag color="success" style={{ fontSize: 14, padding: '4px 12px' }}>
-                  ✅ 合规：{passCount} 款
+                  ✅ 合规：{summary.pass} 款
                 </Tag>
                 <Tag color="warning" style={{ fontSize: 14, padding: '4px 12px' }}>
-                  ⚠️ 需确认：{warningCount} 款
+                  ⚠️ 需确认：{summary.warning} 款
                 </Tag>
                 <Tag color="error" style={{ fontSize: 14, padding: '4px 12px' }}>
-                  ❌ 不合规：{failCount} 款
+                  ❌ 不通过：{summary.fail} 款
                 </Tag>
+                {summary.suspended > 0 && (
+                  <Tag color="warning" style={{ fontSize: 14, padding: '4px 12px' }}>
+                  🕓 待人工确认：{summary.suspended} 款
+                  </Tag>
+                )}
               </Space>
               <div style={{ marginTop: 12 }}>
                 <span>整体合规率：</span>
-                <Progress percent={passRate} status={failCount > 0 ? 'exception' : 'active'} style={{ width: 200, display: 'inline-block', marginLeft: 8 }} />
+                <Progress
+                  percent={summary.passRate}
+                  status={summary.fail > 0 ? 'exception' : 'active'}
+                  style={{ width: 200, display: 'inline-block', marginLeft: 8 }}
+                />
               </div>
+              {summary.suspended > 0 && (
+                <Alert
+                  type="warning"
+                  showIcon
+                  style={{ marginTop: 12 }}
+                  message="存在待人工确认项"
+                  description="已保留在推荐列表并标注「待人工确认」，不计入合规通过统计，请在下方审核队列中处理。"
+                />
+              )}
             </div>
 
             {results.map((result) => (
@@ -148,14 +170,24 @@ const ComplianceCheckPage: React.FC = () => {
                   <Space>
                     <Tag color="cyan">{categoryLabels[result.category] || result.category}</Tag>
                     <span>{result.productName}</span>
+                    {result.status === 'fail' && (
+                      <Tag color="error">已排除出推荐</Tag>
+                    )}
                   </Space>
                 }
                 extra={
-                  <Tag color={statusConfig[result.status].color} style={{ fontSize: 14 }}>
-                    {statusConfig[result.status].label}
-                  </Tag>
+                  result.status === 'suspended' ? (
+                    <ComplianceBadge confidence={result.confidence} />
+                  ) : (
+                    <Tag color={statusConfig[result.status].color} style={{ fontSize: 14 }}>
+                      {statusConfig[result.status].label}
+                    </Tag>
+                  )
                 }
-                style={{ marginBottom: 16 }}
+                style={{
+                  marginBottom: 16,
+                  opacity: result.status === 'fail' ? 0.6 : 1,
+                }}
               >
                 <Table
                   columns={checkColumns}
@@ -169,7 +201,7 @@ const ComplianceCheckPage: React.FC = () => {
 
             <Space className="page-actions">
               <Button onClick={handleBack}>返回修改</Button>
-              <Button type="primary" onClick={handleContinue} disabled={failCount > 0}>
+              <Button type="primary" onClick={handleContinue}>
                 确认并查看推荐产品
               </Button>
             </Space>

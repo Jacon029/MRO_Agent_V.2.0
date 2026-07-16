@@ -11,6 +11,6 @@ export interface Supplier {
   }
 }
 
-export type ComplianceStatus = 'pass' | 'warning' | 'fail'
+export type ComplianceStatus = 'pass' | 'warning' | 'fail' | 'suspended'
 
 export type ProductCategory = 'gloves' | 'helmet' | 'shoes' | 'clothing' | 'accessories'

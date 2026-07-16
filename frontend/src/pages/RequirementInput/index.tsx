@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { Input, Button, Card, Tag, Space, Typography } from 'antd'
 import { useRequirementStore } from '@/stores/useRequirementStore'
 import { useAppStore } from '@/stores/useAppStore'
+import { useFlow } from '@/hooks/useFlow'
 import { requirementService } from '@/services/requirementService'
 import { sceneTags } from '@/constants'
 
@@ -16,7 +17,8 @@ const examples = [
 
 const RequirementInputPage: React.FC = () => {
   const { rawInput, setRawInput, setParsedRequirement } = useRequirementStore()
-  const { setCurrentStep, setLoading, setError, isLoading } = useAppStore()
+  const { setLoading, setError, isLoading } = useAppStore()
+  const { advance } = useFlow()
   const [localInput, setLocalInput] = useState(rawInput)
 
   const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -44,7 +46,7 @@ const RequirementInputPage: React.FC = () => {
         const requirement = response.data.requirement
         setParsedRequirement(requirement)
         setLoading(false)
-        setCurrentStep(2)
+        void advance('NEXT')
       } else {
         setError(response.error?.message || '分析失败，请重试')
         setLoading(false)

@@ -7,7 +7,11 @@ export interface UseComplianceCheckReturn {
   loading: boolean
   error: string | null
   results: ComplianceResult[]
-  check: (products: Array<{ id: string; category: ProductCategory; name: string; quantity: number }>, scene: SceneType) => Promise<boolean>
+  /** 返回合规结论数组（失败/空返回 null），便于调用方同步守卫上下文 */
+  check: (
+    products: Array<{ id: string; category: ProductCategory; name: string; quantity: number }>,
+    scene: SceneType
+  ) => Promise<ComplianceResult[] | null>
 }
 
 export const useComplianceCheck = (): UseComplianceCheckReturn => {
@@ -18,10 +22,10 @@ export const useComplianceCheck = (): UseComplianceCheckReturn => {
   const check = useCallback(async (
     products: Array<{ id: string; category: ProductCategory; name: string; quantity: number }>,
     scene: SceneType
-  ): Promise<boolean> => {
+  ): Promise<ComplianceResult[] | null> => {
     if (!products || products.length === 0) {
       setError('产品列表不能为空')
-      return false
+      return null
     }
 
     setLoading(true)
@@ -31,14 +35,14 @@ export const useComplianceCheck = (): UseComplianceCheckReturn => {
       const response = await complianceService.check({ products, scene })
       if (response.success && response.data) {
         setResults(response.data.results)
-        return true
+        return response.data.results
       } else {
         setError(response.error?.message || '合规校验失败')
-        return false
+        return null
       }
     } catch (err: any) {
       setError(err.message || '合规校验失败')
-      return false
+      return null
     } finally {
       setLoading(false)
     }

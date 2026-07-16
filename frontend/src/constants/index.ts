@@ -19,5 +19,6 @@ export const sceneTags: Record<string, { color: string; label: string }> = {
 export const statusConfig: Record<ComplianceStatus, { color: string; label: string }> = {
   pass: { color: 'success', label: '合规' },
   warning: { color: 'warning', label: '需确认' },
-  fail: { color: 'error', label: '不合规' },
+  fail: { color: 'error', label: '不通过' },
+  suspended: { color: 'warning', label: '待人工确认' },
 }

@@ -1,9 +1,13 @@
 import { useState, useEffect } from 'react'
-import { ConfigProvider, Layout, Steps, Typography, Button, Space } from 'antd'
+import { ConfigProvider, Layout, Button, Space } from 'antd'
 import { HomeOutlined, SunOutlined, MoonOutlined, RobotOutlined, AppstoreOutlined } from '@ant-design/icons'
 import zhCN from 'antd/locale/zh_CN'
 import { useAppStore } from './stores/useAppStore'
+import { useFlowStore } from './stores/useFlowStore'
 import { getThemeConfig } from './theme/themeConfig'
+import { flowStateToStep } from './hooks/useFlow'
+import FlowStepper from './components/Stepper'
+import ReviewQueue from './components/ReviewQueue'
 import RequirementInputPage from './pages/RequirementInput'
 import RequirementAnalysisPage from './pages/RequirementAnalysis'
 import ComplianceCheckPage from './pages/ComplianceCheck'
@@ -12,18 +16,10 @@ import ProposalOverviewPage from './pages/ProposalOverview'
 import AgentChatPage from './pages/AgentChat'
 
 const { Header, Content } = Layout
-const { Title } = Typography
-
-const steps = [
-  { title: '输入需求' },
-  { title: 'AI分析' },
-  { title: '合规校验' },
-  { title: '产品推荐' },
-  { title: '生成方案' },
-]
 
 function App() {
-  const { currentStep, setCurrentStep, theme: mode, toggleTheme } = useAppStore()
+  const { theme: mode, toggleTheme } = useAppStore()
+  const { flowState, flowContext, resetFlow } = useFlowStore()
   const [showAgent, setShowAgent] = useState(false)
 
   // Sync dark class to <html>
@@ -33,7 +29,28 @@ function App() {
 
   const goHome = () => {
     setShowAgent(false)
-    setCurrentStep(1)
+    resetFlow()
+  }
+
+  const currentStep = flowStateToStep(flowState)
+  const showReviewQueue =
+    flowState === 'SUSPENDED' || flowState === 'REVIEW_QUEUE' || flowContext.hasSuspended === true
+
+  const renderPage = () => {
+    switch (currentStep) {
+      case 1:
+        return <RequirementInputPage />
+      case 2:
+        return <RequirementAnalysisPage />
+      case 3:
+        return <ComplianceCheckPage />
+      case 4:
+        return <ProductRecommendPage />
+      case 5:
+        return <ProposalOverviewPage />
+      default:
+        return <RequirementInputPage />
+    }
   }
 
   return (
@@ -66,9 +83,9 @@ function App() {
             }}>
               <AppstoreOutlined />
             </span>
-            <Title level={4} style={{ margin: 0, color: 'var(--color-primary)' }}>
+            <span style={{ margin: 0, color: 'var(--color-primary)', fontSize: 20, fontWeight: 600 }}>
               MRO 合规采购助手
-            </Title>
+            </span>
           </div>
           <Space>
             <Button icon={<HomeOutlined />} onClick={goHome}>
@@ -114,12 +131,9 @@ function App() {
               <AgentChatPage />
             ) : (
               <>
-                <Steps current={currentStep - 1} items={steps} style={{ marginBottom: 24 }} />
-                {currentStep === 1 && <RequirementInputPage />}
-                {currentStep === 2 && <RequirementAnalysisPage />}
-                {currentStep === 3 && <ComplianceCheckPage />}
-                {currentStep === 4 && <ProductRecommendPage />}
-                {currentStep === 5 && <ProposalOverviewPage />}
+                <FlowStepper />
+                {renderPage()}
+                {showReviewQueue && <ReviewQueue />}
               </>
             )}
           </div>

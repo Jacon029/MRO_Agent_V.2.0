@@ -2,7 +2,7 @@ import { Card, Tag, Table, InputNumber, Button, Space, Typography, Alert } from 
 import EmptyState from '@/components/EmptyState'
 import type { ColumnsType } from 'antd/es/table'
 import { useRequirementStore } from '@/stores/useRequirementStore'
-import { useAppStore } from '@/stores/useAppStore'
+import { useFlow } from '@/hooks/useFlow'
 import type { RequirementProduct } from '@/types/requirement'
 import { sceneTags, categoryLabels } from '@/constants'
 import { useEffect, useState } from 'react'
@@ -16,7 +16,7 @@ interface EditableProduct extends RequirementProduct {
 
 const RequirementAnalysisPage: React.FC = () => {
   const { parsedRequirement, removeProduct, updateProductQuantity } = useRequirementStore()
-  const { setCurrentStep } = useAppStore()
+  const { advance, patchContext } = useFlow()
   const [localProducts, setLocalProducts] = useState<EditableProduct[]>([])
 
   // Sync from parsedRequirement into local editable state
@@ -37,18 +37,19 @@ const RequirementAnalysisPage: React.FC = () => {
         <EmptyState 
           description="暂无分析结果，请先在首页输入采购需求" 
           buttonText="去输入需求"
-          onButtonClick={() => setCurrentStep(1)}
+          onButtonClick={() => void advance('REVISE_REQUIREMENT')}
         />
       </Card>
     )
   }
 
   const handleConfirm = () => {
-    setCurrentStep(3)
+    patchContext({ requirementAnalysisComplete: true })
+    void advance('NEXT')
   }
 
   const handleBack = () => {
-    setCurrentStep(1)
+    void advance('BACK')
   }
 
   const handleQuantityChange = (id: string, value: number | null) => {

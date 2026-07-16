@@ -2,6 +2,7 @@ import { Card, Tag, Button, Space, Typography, Row, Col, Statistic, Table, Divid
 import { useProposalStore } from '@/stores/useProposalStore'
 import { useRequirementStore } from '@/stores/useRequirementStore'
 import { useAppStore } from '@/stores/useAppStore'
+import { useFlow } from '@/hooks/useFlow'
 import type { ProposalProduct } from '@/types/proposal'
 import type { ComplianceStatus } from '@/types/compliance'
 import { formatCurrency, formatDate } from '@/utils/format'
@@ -12,19 +13,20 @@ const { Title } = Typography
 
 const ProposalOverviewPage: React.FC = () => {
   const { proposal } = useProposalStore()
-  const { setCurrentStep, resetApp } = useAppStore()
+  const { resetApp } = useAppStore()
+  const { advance, resetFlow } = useFlow()
   const { reset: resetRequirement } = useRequirementStore()
   const { reset: resetProposal } = useProposalStore()
 
   const handleBack = () => {
-    setCurrentStep(4)
+    void advance('BACK')
   }
 
   const handleRestart = () => {
     resetApp()
     resetRequirement()
     resetProposal()
-    setCurrentStep(1)
+    resetFlow()
   }
 
   const columns = [
@@ -95,7 +97,7 @@ const ProposalOverviewPage: React.FC = () => {
         <EmptyState 
           description="暂无采购方案，请先选择产品" 
           buttonText="去选择产品"
-          onButtonClick={() => setCurrentStep(4)}
+          onButtonClick={() => void advance('BACK')}
         />
       </Card>
     )
