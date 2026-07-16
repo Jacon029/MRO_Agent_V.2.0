@@ -5,6 +5,7 @@ import { productRoutes } from './productRoutes'
 import { proposalRoutes } from './proposalRoutes'
 import { supplierRoutes } from './supplierRoutes'
 import { agentRoutes } from './agentRoutes'
+import { flowRoutes } from './flowRoutes'
 import { priceComparisonRoutes } from './priceComparisonRoutes'
 
 const router = Router()
@@ -19,6 +20,7 @@ productRoutes(router)
 proposalRoutes(router)
 supplierRoutes(router)
 agentRoutes(router)
+flowRoutes(router)
 priceComparisonRoutes(router)
 
 export default router
