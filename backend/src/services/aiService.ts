@@ -5,6 +5,7 @@
 
 import { logger } from '../utils/logger'
 import { DEEPSEEK_API_KEY, DEEPSEEK_API_URL } from '../config'
+import { loadPrompt } from '../prompts/loader'
 
 /**
  * 最大循环次数（包含初次分析 + 最多 4 次工具调用来回）
@@ -87,6 +88,18 @@ export interface AIResponse {
   content: string
   maxLoopExceeded: boolean
   toolCallStats: Record<string, { success: number; failed: number }>
+}
+
+/**
+ * L3 AI 合规补充校验的分析结果（非确定性层）。
+ * - status 仅可能为 'pass' | 'warning'：AI 永不判定 fail，fail 由确定性规则裁决。
+ * - confidence 为 AI 对自身结论的置信度（0~1）；缺失时默认 0.5（触发挂起）。
+ * - suggestions 为面向用户的合规建议文本。
+ */
+export interface L3Analysis {
+  status: 'pass' | 'warning'
+  suggestions: string[]
+  confidence: number
 }
 
 /**
@@ -205,6 +218,72 @@ export const aiService = {
   chat: async (messages: Message[]): Promise<string> => {
     const data = await callDeepSeekAPI(messages)
     return data.choices[0]?.message?.content || ''
+  },
+
+  /**
+   * L3 AI 合规补充校验（非确定性层）。
+   * 只返回 pass/warning + 置信度 + 建议；AI 永不判定 fail。
+   *
+   * 钳制规则（方向2 约束）：
+   * - 若模型返回 fail，钳制为 warning（AI 无权否决确定性规则结论）。
+   * - confidence 缺失时默认 0.5，确保低置信走人工复核挂起，避免伪造通过。
+   *
+   * @param productName 产品名称
+   * @param sceneLabel  场景中文标签
+   */
+  analyzeCompliance: async (
+    productName: string,
+    sceneLabel: string
+  ): Promise<L3Analysis> => {
+    const userPrompt = loadPrompt('compliance-check', {
+      productName,
+      sceneLabel
+    })
+
+    try {
+      const response = await aiService.chat([
+        { role: 'system', content: userPrompt }
+      ])
+
+      const jsonMatch = response.match(/\{[\s\S]*\}/)
+      if (jsonMatch) {
+        const parsed = JSON.parse(jsonMatch[0]) as {
+          status?: string
+          suggestions?: unknown
+          confidence?: unknown
+        }
+
+        // 钳制 status：仅允许 pass/warning，fail 钳制为 warning
+        let status: 'pass' | 'warning' = 'pass'
+        if (parsed.status === 'warning') {
+          status = 'warning'
+        } else if (parsed.status === 'fail') {
+          // AI 无权判 fail → 钳制为 warning
+          status = 'warning'
+        } else {
+          status = 'pass'
+        }
+
+        // 钳制 confidence：缺失或非法 → 0.5（触发挂起）
+        const confidenceRaw = typeof parsed.confidence === 'number' ? parsed.confidence : 0.5
+        const confidence = Math.min(1, Math.max(0, confidenceRaw))
+
+        const suggestions = Array.isArray(parsed.suggestions)
+          ? (parsed.suggestions as unknown[]).filter((s) => typeof s === 'string').map(String)
+          : []
+
+        return { status, suggestions, confidence }
+      }
+    } catch (error: any) {
+      logger.error('L3 AI 合规分析失败，降级为低置信 pass', {
+        productName,
+        sceneLabel,
+        error: error?.message
+      })
+    }
+
+    // 降级：无法判定时返回低置信 pass（触发挂起），避免伪造通过
+    return { status: 'pass', suggestions: [], confidence: 0.5 }
   },
 
   /**

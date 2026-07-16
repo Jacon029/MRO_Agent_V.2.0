@@ -5,8 +5,9 @@
 
 import type { SearchProductsParams, SearchSuppliersParams, ToolCallResult } from './toolDefinitions'
 import type { ProductCategory, SceneType } from '../types/requirement'
-import { getAllProducts, getAllSuppliers } from '../db/database'
+import { getAllProducts, getAllSuppliers, getProductById } from '../db/database'
 import type { Supplier } from '../types/supplier'
+import type { Product } from '../types/product'
 import { logger } from '../utils/logger'
 import { complianceService } from '../services/complianceService'
 import { productService } from '../services/productService'
@@ -288,10 +289,12 @@ async function checkCompliance(params: {
   console.log('[toolExecutor] [checkCompliance] Input:', JSON.stringify(params))
 
   try {
-    const results = await complianceService.checkProducts(
-      params.products.map(p => ({ id: p.productId, category: p.category, name: p.name, quantity: 1 })),
-      params.scene
-    )
+    // 按 productId 解析完整 Product 对象（checkProducts 需要完整产品字段）
+    const fullProducts = params.products
+      .map(p => getProductById(p.productId))
+      .filter((p): p is Product => p !== null)
+
+    const results = await complianceService.checkProducts(fullProducts, params.scene)
 
     const duration = Date.now() - startTime
     console.log('[toolExecutor] [checkCompliance] ===== END (success) ===== Duration:', duration, 'ms')

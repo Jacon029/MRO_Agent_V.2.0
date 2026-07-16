@@ -1,5 +1,6 @@
 import type { Product } from '../types/product'
 import type { ProductCategory, SceneType } from '../types/requirement'
+import type { ComplianceStatus } from '../types/compliance'
 import { getAllProducts } from '../db/database'
 import { DEEPSEEK_API_KEY, DEEPSEEK_API_URL } from '../config'
 
@@ -34,12 +35,22 @@ const DIMENSION_WEIGHTS: Record<keyof FiveDimensionScore, number> = {
 // 原有加权评分（LLM 失败时的降级方案）
 // ============================================
 
+/**
+ * 场景关键词（降级评分用）。
+ * positive：命中表示产品「适配」该场景（匹配 applicableScenes）。
+ * negative：命中表示产品「不适配」该场景（匹配 notApplicableScenes），给予扣分。
+ *
+ * 修复点（T02 P0）：原 construction / welding 的 positive 与 negative 取了相同词表，
+ * 既逻辑自相矛盾又可能误触发双向加减分。现二者取不同语义集合。
+ */
 const getSceneKeywords = (scene: SceneType): { positive: string[]; negative: string[] } => {
   switch (scene) {
     case 'construction':
-      return { positive: ['建筑工地'], negative: ['建筑工地'] }
+      // 正向：建筑/工地/高空；负向：焊接/火花/易燃（与建筑场景互斥，语义不重叠）
+      return { positive: ['建筑', '工地', '高空'], negative: ['焊接', '火花', '易燃'] }
     case 'welding':
-      return { positive: ['焊接', '热加工'], negative: ['焊接', '热加工'] }
+      // 正向：焊接/电弧/火花；负向：高空/坠落（与焊接场景互斥，语义不重叠）
+      return { positive: ['焊接', '电弧', '火花'], negative: ['高空', '坠落'] }
     default:
       return { positive: [], negative: [] }
   }
@@ -222,8 +233,45 @@ async function scoreWithLLM(
 }
 
 // ============================================
+// 合规结论 → 匹配分 调整（方向2 收口：合规风险影响推荐排序）
+// ============================================
+
+/**
+ * 依据合规裁决结论调整匹配分。
+ * - fail：严重不合规，直接出局（分数归 -1000）。
+ * - warning：存在合规警示，按 0.8 折扣惩罚。
+ * - suspended：待人工确认，按 0.6 折扣（保留但靠后）。
+ * - pass：无影响，保持原分。
+ *
+ * @param matchScore 原匹配分（0~100）
+ * @param status     三层裁决最终结论
+ * @returns 调整后的匹配分
+ */
+
+// ============================================
 // 公开 API
 // ============================================
+
+/**
+ * 根据合规裁决状态调整匹配分（用于推荐排序惩罚，决策 2.x）。
+ * - fail      → -1000（直接出局，退出推荐）
+ * - warning   → round(score * 0.8)（轻微惩罚）
+ * - suspended → round(score * 0.6)（较大惩罚，待人工确认）
+ * - pass      → 原值
+ */
+export function adjustScoreByCompliance(matchScore: number, status: ComplianceStatus): number {
+  switch (status) {
+    case 'fail':
+      return -1000
+    case 'warning':
+      return Math.round(matchScore * 0.8)
+    case 'suspended':
+      return Math.round(matchScore * 0.6)
+    case 'pass':
+    default:
+      return matchScore
+  }
+}
 
 export const productService = {
   /**
