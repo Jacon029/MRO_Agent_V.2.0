@@ -78,20 +78,36 @@ function runMigrations(): void {
 
   /**
    * 确保某张「新增表」结构完整：若表不存在则创建；若表存在但缺少关键列（来自旧库残余的残缺版本），
-   * 则整表重建。新增表数据均可在 seed / 运行时重建，故重建安全。
+   * 用 ALTER TABLE ADD COLUMN 增量补齐缺失列，不再 DROP TABLE 重建（避免数据丢失）。
+   *
+   * P0 修复（mvp-assessment.md 3.1 节"禁止 DROP TABLE"）：
+   * - 旧实现：sentinel 缺失时 DROP TABLE + CREATE TABLE，会丢失 chat_sessions/tool_call_logs/compliance_check_logs 等审计数据
+   * - 新实现：sentinel 缺失时逐个 ALTER TABLE ADD COLUMN 补齐 columns 列表中的列
+   *
+   * 已知限制：ALTER TABLE 无法修改现有列的 CHECK 约束。若旧表的 CHECK 约束不正确
+   *（如 compliance_check_logs.status 不允许 'suspended'），需单独处理（重建表或应用层校验）。
    */
-  const ensureTable = (table: string, sentinel: string, createSql: string): void => {
-    if (tableExists(table)) {
-      if (!colExists(table, sentinel)) {
-        conn.exec(`DROP TABLE ${table}`)
-        conn.exec(createSql)
-      }
-    } else {
+  const ensureTable = (
+    table: string,
+    sentinel: string,
+    createSql: string,
+    columns: Array<{ name: string; def: string }>
+  ): void => {
+    if (!tableExists(table)) {
       conn.exec(createSql)
+      return
+    }
+    // 表存在：sentinel 缺失说明是旧库残缺版本，用 ALTER TABLE 补齐缺失列
+    if (!colExists(table, sentinel)) {
+      for (const col of columns) {
+        if (!colExists(table, col.name)) {
+          conn.exec(`ALTER TABLE ${table} ADD COLUMN ${col.name} ${col.def}`)
+        }
+      }
     }
   }
 
-  // ---- 5 张新增表：确保结构完整（兼容旧库残缺版本） ----
+  // ---- 5 张新增表：确保结构完整（兼容旧库残缺版本，ALTER TABLE 增量补齐） ----
   ensureTable('scenes', 'required_ppe', `
     CREATE TABLE scenes (
       id TEXT PRIMARY KEY,
@@ -102,7 +118,12 @@ function runMigrations(): void {
       required_ppe TEXT NOT NULL DEFAULT '[]',
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     )
-  `)
+  `, [
+    { name: 'label', def: "TEXT DEFAULT ''" },
+    { name: 'description', def: "TEXT DEFAULT ''" },
+    { name: 'keywords', def: "TEXT NOT NULL DEFAULT '[]'" },
+    { name: 'required_ppe', def: "TEXT NOT NULL DEFAULT '[]'" }
+  ])
   ensureTable('chat_sessions', 'context', `
     CREATE TABLE chat_sessions (
       id TEXT PRIMARY KEY,
@@ -111,7 +132,11 @@ function runMigrations(): void {
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
     )
-  `)
+  `, [
+    { name: 'title', def: "TEXT DEFAULT ''" },
+    { name: 'context', def: "TEXT NOT NULL DEFAULT '{}'" },
+    { name: 'updated_at', def: "TEXT NOT NULL DEFAULT (datetime('now'))" }
+  ])
   ensureTable('tool_call_logs', 'triggered_by', `
     CREATE TABLE tool_call_logs (
       id TEXT PRIMARY KEY,
@@ -124,7 +149,14 @@ function runMigrations(): void {
       triggered_by TEXT DEFAULT '',
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     )
-  `)
+  `, [
+    { name: 'input_summary', def: "TEXT DEFAULT ''" },
+    { name: 'output', def: "TEXT DEFAULT ''" },
+    { name: 'duration_ms', def: "INTEGER NOT NULL DEFAULT 0" },
+    { name: 'success', def: "INTEGER NOT NULL DEFAULT 1" },
+    { name: 'error', def: "TEXT DEFAULT ''" },
+    { name: 'triggered_by', def: "TEXT DEFAULT ''" }
+  ])
   ensureTable('web_search_cache', 'expires_at', `
     CREATE TABLE web_search_cache (
       id TEXT PRIMARY KEY,
@@ -133,7 +165,10 @@ function runMigrations(): void {
       expires_at TEXT NOT NULL,
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     )
-  `)
+  `, [
+    { name: 'result', def: "TEXT NOT NULL DEFAULT '{}'" },
+    { name: 'expires_at', def: "TEXT NOT NULL" }
+  ])
   ensureTable('compliance_check_logs', 'suspended_by', `
     CREATE TABLE compliance_check_logs (
       id TEXT PRIMARY KEY,
@@ -152,7 +187,21 @@ function runMigrations(): void {
       resolve_note TEXT DEFAULT NULL,
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     )
-  `)
+  `, [
+    { name: 'product_id', def: "TEXT" },
+    { name: 'scene', def: "TEXT DEFAULT ''" },
+    { name: 'status', def: "TEXT CHECK(status IN ('pass','warning','fail','suspended'))" },
+    { name: 'checks', def: "TEXT DEFAULT '[]'" },
+    { name: 'suggestions', def: "TEXT DEFAULT '[]'" },
+    { name: 'confidence', def: "REAL DEFAULT 0" },
+    { name: 'layer', def: "TEXT DEFAULT ''" },
+    { name: 'triggered_by', def: "TEXT DEFAULT ''" },
+    { name: 'suspended_by', def: "TEXT DEFAULT NULL" },
+    { name: 'resolved', def: "INTEGER DEFAULT 0" },
+    { name: 'resolved_by', def: "TEXT DEFAULT NULL" },
+    { name: 'resolved_at', def: "TEXT DEFAULT NULL" },
+    { name: 'resolve_note', def: "TEXT DEFAULT NULL" }
+  ])
 
   // ---- products 新列 ----
   if (!hasColumn('products', 'stock')) conn.exec('ALTER TABLE products ADD COLUMN stock INTEGER DEFAULT 0')
@@ -172,41 +221,46 @@ function runMigrations(): void {
   if (!hasColumn('suppliers', 'min_order_amount')) conn.exec('ALTER TABLE suppliers ADD COLUMN min_order_amount INTEGER DEFAULT 0')
 
   // ---- 放宽 products.compliance_status 的 CHECK 以允许 'suspended' ----
+  // P0 修复（mvp-assessment.md 4.3 节）：用 db.transaction() 包装表重建逻辑，保证原子性
+  // SQLite 不支持 ALTER TABLE 修改 CHECK 约束，必须重建表；事务包装后失败自动回滚
   const productsSql = (conn.prepare("SELECT sql FROM sqlite_master WHERE name = 'products' AND type = 'table'").get() as any)?.sql || ''
   if (productsSql && !productsSql.includes('suspended')) {
-    conn.exec(`
-      CREATE TABLE products_new (
-        id TEXT PRIMARY KEY,
-        name TEXT NOT NULL,
-        category TEXT NOT NULL CHECK(category IN ('gloves','helmet','shoes','clothing','accessories')),
-        specifications TEXT NOT NULL DEFAULT '{}',
-        certifications TEXT NOT NULL DEFAULT '[]',
-        price REAL NOT NULL DEFAULT 0,
-        supplier_id TEXT NOT NULL,
-        compliance_status TEXT DEFAULT 'pass' CHECK(compliance_status IN ('pass','warning','fail','suspended')),
-        brand TEXT DEFAULT '',
-        model TEXT DEFAULT '',
-        applicable_scenes TEXT DEFAULT '[]',
-        not_applicable_scenes TEXT DEFAULT '[]',
-        description TEXT DEFAULT '',
-        image_url TEXT DEFAULT '',
-        stock INTEGER DEFAULT 0,
-        delivery_days INTEGER DEFAULT 0,
-        min_order_quantity INTEGER DEFAULT 1,
-        scene_tags TEXT DEFAULT '[]',
-        created_at TEXT NOT NULL DEFAULT (datetime('now')),
-        updated_at TEXT NOT NULL DEFAULT (datetime('now')),
-        FOREIGN KEY (supplier_id) REFERENCES suppliers(id)
-      );
-      INSERT INTO products_new
-        (id, name, category, specifications, certifications, price, supplier_id, compliance_status, brand, model, applicable_scenes, not_applicable_scenes, description, image_url, stock, delivery_days, min_order_quantity, scene_tags, created_at, updated_at)
-        SELECT id, name, category, specifications, certifications, price, supplier_id, compliance_status, brand, model, applicable_scenes, not_applicable_scenes, description, image_url, stock, delivery_days, min_order_quantity, scene_tags, created_at, updated_at
-        FROM products;
-      DROP TABLE products;
-      ALTER TABLE products_new RENAME TO products;
-      CREATE INDEX IF NOT EXISTS idx_products_category ON products(category);
-      CREATE INDEX IF NOT EXISTS idx_products_supplier ON products(supplier_id);
-    `)
+    const migrateProductsCheck = conn.transaction(() => {
+      conn.exec(`
+        CREATE TABLE products_new (
+          id TEXT PRIMARY KEY,
+          name TEXT NOT NULL,
+          category TEXT NOT NULL CHECK(category IN ('gloves','helmet','shoes','clothing','accessories')),
+          specifications TEXT NOT NULL DEFAULT '{}',
+          certifications TEXT NOT NULL DEFAULT '[]',
+          price REAL NOT NULL DEFAULT 0,
+          supplier_id TEXT NOT NULL,
+          compliance_status TEXT DEFAULT 'pass' CHECK(compliance_status IN ('pass','warning','fail','suspended')),
+          brand TEXT DEFAULT '',
+          model TEXT DEFAULT '',
+          applicable_scenes TEXT DEFAULT '[]',
+          not_applicable_scenes TEXT DEFAULT '[]',
+          description TEXT DEFAULT '',
+          image_url TEXT DEFAULT '',
+          stock INTEGER DEFAULT 0,
+          delivery_days INTEGER DEFAULT 0,
+          min_order_quantity INTEGER DEFAULT 1,
+          scene_tags TEXT DEFAULT '[]',
+          created_at TEXT NOT NULL DEFAULT (datetime('now')),
+          updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+          FOREIGN KEY (supplier_id) REFERENCES suppliers(id)
+        );
+        INSERT INTO products_new
+          (id, name, category, specifications, certifications, price, supplier_id, compliance_status, brand, model, applicable_scenes, not_applicable_scenes, description, image_url, stock, delivery_days, min_order_quantity, scene_tags, created_at, updated_at)
+          SELECT id, name, category, specifications, certifications, price, supplier_id, compliance_status, brand, model, applicable_scenes, not_applicable_scenes, description, image_url, stock, delivery_days, min_order_quantity, scene_tags, created_at, updated_at
+          FROM products;
+        DROP TABLE products;
+        ALTER TABLE products_new RENAME TO products;
+        CREATE INDEX IF NOT EXISTS idx_products_category ON products(category);
+        CREATE INDEX IF NOT EXISTS idx_products_supplier ON products(supplier_id);
+      `)
+    })
+    migrateProductsCheck()
   }
 }
 
