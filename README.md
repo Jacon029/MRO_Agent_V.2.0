@@ -128,7 +128,7 @@ npm run dev
 ## 开发规范
 
 参考项目文档：
-- [AGENT宪法](docs/AGENT宪法.md)
+- [AGENT宪法](AGENTS.md)
 - [项目架构规范](docs/项目架构规范_v1.0.md)
 - [实施真源文档](docs/实施真源文档V1.0.md)
 
