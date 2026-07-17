@@ -24,7 +24,7 @@ import type { ProductCategory } from '../types/requirement'
 // 数据库初始化
 // ============================================
 
-let db: Database.Database
+let db: Database.Database | null = null
 
 export function getDb(): Database.Database {
   if (!db) {
@@ -48,6 +48,17 @@ export function getDb(): Database.Database {
     console.log(`[Database] 数据库已初始化: ${DB_PATH}`)
   }
   return db
+}
+
+/**
+ * 关闭数据库连接（主要用于测试清理）。
+ * 生产环境通常不需要调用，进程退出时 OS 会自动清理。
+ */
+export function closeDb(): void {
+  if (db) {
+    db.close()
+    db = null
+  }
 }
 
 // ============================================

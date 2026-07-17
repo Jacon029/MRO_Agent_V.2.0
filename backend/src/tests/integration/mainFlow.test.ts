@@ -56,7 +56,7 @@ import { complianceService, arbitrate } from '../../services/complianceService'
 import { productService, adjustScoreByCompliance } from '../../services/productService'
 import { aiService } from '../../services/aiService'
 import { seedTestDb, assertSeedData } from '../helpers/seed'
-import { getAllProducts } from '../../db/database'
+import { getAllProducts, closeDb } from '../../db/database'
 import {
   CONSTRUCTION_HELMET_AI_RESPONSE,
   WELDING_GLOVES_AI_RESPONSE,
@@ -78,13 +78,21 @@ beforeAll(() => {
 })
 
 afterAll(() => {
+  // 先关闭数据库连接，释放对临时文件的占用
+  closeDb()
+
   // 清理临时数据库目录
   if (testEnv.tempDir && fs.existsSync(testEnv.tempDir)) {
     try {
       fs.rmSync(testEnv.tempDir, { recursive: true, force: true })
-    } catch {
-      // Windows 下文件可能被 better-sqlite3 占用，忽略
+    } catch (e) {
+      // Windows 下文件可能被 better-sqlite3 占用
+      console.warn(`[TestCleanup] 清理临时目录失败: ${(e as Error).message}`)
     }
+  }
+  // B 选项验收：验证临时目录被删除
+  if (testEnv.tempDir) {
+    expect(fs.existsSync(testEnv.tempDir)).toBe(false)
   }
 })
 
