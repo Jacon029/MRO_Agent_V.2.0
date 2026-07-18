@@ -132,7 +132,7 @@ describe('需求分析 API', () => {
 describe('合规校验 API', () => {
   it('校验安全帽在建筑场景 — 返回合规结果', async () => {
     const res = await apiPost('/compliance/check', {
-      products: [{ id: 'helmet-001', category: 'helmet', name: 'V型透气ABS安全帽', quantity: 1 }],
+      products: [{ id: 'helmet-g001', category: 'helmet', name: '安全帽-卓远-ABS工程塑料款1', quantity: 1 }],
       scene: 'construction'
     })
     expect(res.status).toBe(200)
@@ -145,7 +145,7 @@ describe('合规校验 API', () => {
 
   it('校验焊接手套在焊接场景 — 返回合规结果', async () => {
     const res = await apiPost('/compliance/check', {
-      products: [{ id: 'gloves-003', category: 'gloves', name: 'YARR耐高温手套', quantity: 1 }],
+      products: [{ id: 'gloves-g001', category: 'gloves', name: '防护手套-安思尔-丁腈橡胶款1', quantity: 1 }],
       scene: 'welding'
     })
     expect(res.status).toBe(200)
@@ -163,7 +163,7 @@ describe('合规校验 API', () => {
 describe('方案生成 API', () => {
   it('生成采购方案 — 含总价和合规率', async () => {
     const res = await apiPost('/proposal/generate', {
-      products: [{ id: 'helmet-001', quantity: 10 }, { id: 'gloves-003', quantity: 5 }],
+      products: [{ id: 'helmet-g001', quantity: 10 }, { id: 'gloves-g001', quantity: 5 }],
       scene: 'construction'
     })
     expect(res.status).toBe(200)

@@ -23,9 +23,9 @@ beforeAll(() => {
 })
 
 describe('产品 (Products)', () => {
-  it('应有 20 条产品', () => {
+  it('应有 202 条产品', () => {
     const products = productRepo.getAll()
-    expect(products).toHaveLength(20)
+    expect(products).toHaveLength(202)
   })
 
   it('每条产品都有必要的字段', () => {
@@ -39,26 +39,28 @@ describe('产品 (Products)', () => {
       expect(p.supplier.id).toBeTruthy()
       expect(p.supplier.name).toBeTruthy()
       expect(p.supplier.rating).toBeGreaterThan(0)
-      expect(p.certifications.length).toBeGreaterThan(0)
+      // 缺陷样本（helmet-no-cert-001 / gloves-lowconf-001）故意 certifications=[]，
+      // 验证字段为数组即可，不强制非空
+      expect(Array.isArray(p.certifications)).toBe(true)
     }
   })
 
   it('按品类筛选正确', () => {
     const helmets = productRepo.getByCategory('helmet')
-    expect(helmets).toHaveLength(10)
+    expect(helmets).toHaveLength(41) // 40 批量 + 1 缺陷样本
     for (const h of helmets) {
       expect(h.category).toBe('helmet')
     }
 
     const gloves = productRepo.getByCategory('gloves')
-    expect(gloves).toHaveLength(10)
+    expect(gloves).toHaveLength(41) // 40 批量 + 1 缺陷样本
   })
 
   it('按 ID 查询返回正确产品', () => {
-    const product = productRepo.getById('helmet-001')
+    const product = productRepo.getById('helmet-g001')
     expect(product).not.toBeNull()
-    expect(product!.name).toBe('V型透气ABS安全帽')
-    expect(product!.price).toBe(26)
+    expect(product!.name).toBe('安全帽-卓远-ABS工程塑料款1')
+    expect(product!.price).toBe(22)
     expect(product!.brand).toBe('卓远')
     expect(product!.supplier.name).toBe('震坤行')
   })
@@ -69,9 +71,9 @@ describe('产品 (Products)', () => {
 })
 
 describe('供应商 (Suppliers)', () => {
-  it('应有 6 条供应商', () => {
+  it('应有 8 条供应商', () => {
     const suppliers = supplierRepo.getAll()
-    expect(suppliers).toHaveLength(6)
+    expect(suppliers).toHaveLength(8)
   })
 
   it('按评分降序排列', () => {
@@ -92,14 +94,14 @@ describe('供应商 (Suppliers)', () => {
 
   it('按品类筛选供应商正确', () => {
     const gloveSuppliers = supplierRepo.getByCategory('gloves')
-    expect(gloveSuppliers.length).toBe(6) // all suppliers have gloves
+    expect(gloveSuppliers.length).toBe(8) // 全部 8 个供应商都含 gloves 品类
   })
 })
 
 describe('合规规则 (Compliance Rules)', () => {
-  it('应有 10 条合规规则', () => {
+  it('应有 33 条合规规则', () => {
     const rules = complianceRuleRepo.getAll()
-    expect(rules).toHaveLength(10)
+    expect(rules).toHaveLength(33)
   })
 
   it('所有规则都有有效的品类', () => {
@@ -123,8 +125,8 @@ describe('合规规则 (Compliance Rules)', () => {
 describe('统计 (Stats)', () => {
   it('getStats 返回正确的统计数', () => {
     const stats = statsRepo.get()
-    expect(stats.products).toBe(20)
-    expect(stats.suppliers).toBe(6)
-    expect(stats.rules).toBe(10)
+    expect(stats.products).toBe(202)
+    expect(stats.suppliers).toBe(8)
+    expect(stats.rules).toBe(33)
   })
 })
