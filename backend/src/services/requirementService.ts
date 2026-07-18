@@ -5,7 +5,7 @@
 
 import type { ParsedRequirement, SceneType, RequirementProduct, ProductCategory } from '../types/requirement'
 import { aiService, Message } from './aiService'
-import { tools } from '../modules/mro/tools'
+import { mroModule } from '../modules/mro'
 import { executeTool } from '../tools/toolExecutor'
 import { loadPrompt } from '../prompts/loader'
 import { logger } from '../utils/logger'
@@ -261,7 +261,7 @@ export const requirementService = {
       logger.ai('analyze Calling aiService.chatWithTools...')
       const aiResponse = await aiService.chatWithTools(
         messages,
-        tools,
+        mroModule.tools.definitions,
         async (toolName: string, params: Record<string, any>) => {
           logger.ai('analyze Tool executor called', { toolName, params })
           const result = await executeTool(toolName, params)

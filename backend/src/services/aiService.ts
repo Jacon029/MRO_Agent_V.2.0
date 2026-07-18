@@ -106,7 +106,7 @@ export interface L3Analysis {
  */
 async function callDeepSeekAPI(
   messages: Message[],
-  tools?: ToolDefinition[]
+  tools?: readonly ToolDefinition[]
 ): Promise<ChatCompletionResponse> {
   const startTime = Date.now()
   const requestBody: any = {
@@ -299,7 +299,7 @@ export const aiService = {
    */
   chatWithTools: async (
     messages: Message[],
-    tools: ToolDefinition[],
+    tools: readonly ToolDefinition[],
     toolExecutor: (name: string, params: Record<string, any>) => Promise<{ success: boolean; data?: any; error?: string }>
   ): Promise<AIResponse> => {
     const totalStartTime = Date.now()

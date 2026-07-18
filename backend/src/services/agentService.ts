@@ -17,9 +17,9 @@
  * - executeToolWithAudit 是纯函数（接受 toolName/params/triggeredBy）
  */
 
-import { aiService, AIResponse, Message, ToolDefinition } from './aiService'
+import { aiService, AIResponse, Message } from './aiService'
 import { executeToolWithAudit } from '../tools/toolExecutor'
-import { agentTools } from '../modules/mro/tools'
+import { mroModule } from '../modules/mro'
 import type {
   AgentChatRequest,
   AgentChatResponse,
@@ -266,7 +266,7 @@ export class AgentService {
     try {
       aiResponse = await aiService.chatWithTools(
         messages,
-        agentTools as ToolDefinition[],
+        mroModule.tools.definitions,
         async (toolName: string, params: Record<string, any>) => {
           // 工具审计包裹：每次调用必写 tool_call_logs（triggered_by='ai'）
           const result = await executeToolWithAudit(toolName, params, 'ai')

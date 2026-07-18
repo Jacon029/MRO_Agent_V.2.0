@@ -15,7 +15,7 @@ import type { ToolCallLog } from '../types/agent'
 import { logger } from '../utils/logger'
 import { adjustScoreByCompliance } from '../services/productService'
 import { complianceService, productService, webSearchService } from '../services/serviceFactory'
-import { VALID_CATEGORIES } from '../modules/mro/categories'
+import { mroModule } from '../modules/mro'
 
 // ============================================
 // 步骤 5 重构：模块级 Repository 实例（替代原 database.ts 的 CRUD 函数）
@@ -42,8 +42,8 @@ function validateCategory(category?: string): { valid: boolean; error?: string; 
     return { valid: true, normalized: undefined }
   }
 
-  if (!VALID_CATEGORIES.includes(category as ProductCategory)) {
-    const error = `category 参数无效，有效值: ${VALID_CATEGORIES.join(', ')}`
+  if (!mroModule.categories.VALID.includes(category as ProductCategory)) {
+    const error = `category 参数无效，有效值: ${mroModule.categories.VALID.join(', ')}`
     logger.error('validateCategory Invalid category', { category, error })
     return { valid: false, error }
   }

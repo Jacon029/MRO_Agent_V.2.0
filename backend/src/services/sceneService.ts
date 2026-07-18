@@ -16,7 +16,7 @@
 import type { ComplianceRule, Scene, SceneType } from '../types/compliance'
 import { SceneRepository } from '../repositories/sceneRepository'
 import { ComplianceRuleRepository } from '../repositories/complianceRuleRepository'
-import { HIGH_RISK_SCENES } from '../modules/mro/scenes'
+import { mroModule } from '../modules/mro'
 
 export class SceneService {
   constructor(
@@ -60,7 +60,7 @@ export class SceneService {
    * @param scene  当前场景对象（为 null 或不属高危场景时原样返回）
    */
   adaptForScene(rules: ComplianceRule[], scene: Scene | null): ComplianceRule[] {
-    if (!scene || !HIGH_RISK_SCENES.has(scene.id)) {
+    if (!scene || !mroModule.scenes.HIGH_RISK_SCENES.has(scene.id)) {
       return rules
     }
     return rules.map((rule) => {
