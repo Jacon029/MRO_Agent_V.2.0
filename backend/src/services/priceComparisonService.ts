@@ -12,7 +12,6 @@ import type { ProductCategory, SceneType } from '../types/requirement'
 import type { Product } from '../types/product'
 import { ProductRepository } from '../repositories/productRepository'
 import { WebSearchCacheRepository } from '../repositories/webSearchCacheRepository'
-import { getDb } from '../db/database'
 import { WebSearchService } from './webSearchService'
 import { logger } from '../utils/logger'
 
@@ -167,8 +166,4 @@ export class PriceComparisonService {
   }
 }
 
-// 模块级默认实例（步骤 6 将由 ServiceFactory 集中创建）
-export const priceComparisonService = new PriceComparisonService(
-  new ProductRepository(getDb()),
-  new WebSearchService(new WebSearchCacheRepository(getDb()))
-)
+// 步骤 6：模块级实例化已迁移到 serviceFactory.ts

@@ -4,7 +4,6 @@ import type { Supplier } from '../types/supplier'
 import type { ComplianceStatus } from '../types/compliance'
 import { ProductRepository } from '../repositories/productRepository'
 import { ProposalSequenceRepository } from '../repositories/proposalSequenceRepository'
-import { getDb } from '../db/database'
 
 interface GenerateProposalInput {
   products: { id: string; quantity: number }[]
@@ -90,8 +89,4 @@ export class ProposalService {
   }
 }
 
-// 模块级默认实例（步骤 6 将由 ServiceFactory 集中创建）
-export const proposalService = new ProposalService(
-  new ProductRepository(getDb()),
-  new ProposalSequenceRepository(getDb())
-)
+// 步骤 6：模块级实例化已迁移到 serviceFactory.ts

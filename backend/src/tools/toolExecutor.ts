@@ -13,9 +13,8 @@ import type { Supplier } from '../types/supplier'
 import type { Product } from '../types/product'
 import type { ToolCallLog } from '../types/agent'
 import { logger } from '../utils/logger'
-import { complianceService } from '../services/complianceService'
-import { productService, adjustScoreByCompliance } from '../services/productService'
-import { webSearchService } from '../services/webSearchService'
+import { adjustScoreByCompliance } from '../services/productService'
+import { complianceService, productService, webSearchService } from '../services/serviceFactory'
 
 // ============================================
 // 步骤 5 重构：模块级 Repository 实例（替代原 database.ts 的 CRUD 函数）

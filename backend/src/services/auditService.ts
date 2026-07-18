@@ -11,7 +11,6 @@
 
 import type { ComplianceCheckLog, LogComplianceCheckParams } from '../types/compliance'
 import { ComplianceCheckLogRepository } from '../repositories/complianceCheckLogRepository'
-import { getDb } from '../db/database'
 import { COMPLIANCE_LOG_ENABLED } from '../config'
 import { logger } from '../utils/logger'
 
@@ -62,7 +61,4 @@ export class AuditService {
   }
 }
 
-// 模块级默认实例（步骤 6 将由 ServiceFactory 集中创建）
-export const auditService = new AuditService(new ComplianceCheckLogRepository(getDb()))
-
-export default auditService
+// 步骤 6：模块级实例化已迁移到 serviceFactory.ts

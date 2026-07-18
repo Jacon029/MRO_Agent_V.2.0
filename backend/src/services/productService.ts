@@ -2,7 +2,6 @@ import type { Product } from '../types/product'
 import type { ProductCategory, SceneType } from '../types/requirement'
 import type { ComplianceStatus } from '../types/compliance'
 import { ProductRepository } from '../repositories/productRepository'
-import { getDb } from '../db/database'
 import { DEEPSEEK_API_KEY, DEEPSEEK_API_URL } from '../config'
 import { logger } from '../utils/logger'
 
@@ -365,5 +364,4 @@ export class ProductService {
   }
 }
 
-// 模块级默认实例（步骤 6 将由 ServiceFactory 集中创建）
-export const productService = new ProductService(new ProductRepository(getDb()))
+// 步骤 6：模块级实例化已迁移到 serviceFactory.ts

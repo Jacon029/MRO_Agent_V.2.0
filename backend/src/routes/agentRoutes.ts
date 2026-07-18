@@ -1,6 +1,6 @@
 import { logger } from '../utils/logger'
 import { classifyInput, getRejectionResponse } from '../utils/validators'
-import { agentService } from '../services/agentService'
+import { agentService } from '../services/serviceFactory'
 import { createErrorResponse, createSuccessResponse } from '../middlewares/errorHandler'
 
 // ==================== Agent 类型定义 ====================

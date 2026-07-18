@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { priceComparisonService } from '../services/priceComparisonService'
+import { priceComparisonService } from '../services/serviceFactory'
 import type { ProductCategory, SceneType } from '../types/requirement'
 import { logger } from '../utils/logger'
 import { createErrorResponse, createSuccessResponse } from '../middlewares/errorHandler'

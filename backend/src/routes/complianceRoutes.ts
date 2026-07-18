@@ -1,8 +1,6 @@
 import type { CheckComplianceRequest, CheckComplianceResponse, ResolveComplianceRequest, ResolveComplianceResponse, ReviewQueueResponse } from '../types/api'
 import type { Product } from '../types/product'
-import { complianceService } from '../services/complianceService'
-import { auditService } from '../services/auditService'
-import { productService } from '../services/productService'
+import { complianceService, auditService, productService } from '../services/serviceFactory'
 import { logger } from '../utils/logger'
 import { createErrorResponse, createSuccessResponse } from '../middlewares/errorHandler'
 

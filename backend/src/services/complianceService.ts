@@ -32,9 +32,9 @@ import type {
 } from '../types/compliance'
 import type { Product } from '../types/product'
 import { evaluate } from './ruleEngine'
-import { SceneService, sceneService } from './sceneService'
+import { SceneService } from './sceneService'
 import { aiService } from './aiService'
-import { AuditService, auditService } from './auditService'
+import { AuditService } from './auditService'
 import { COMPLIANCE_CONFIDENCE_THRESHOLD } from '../config'
 import { logger } from '../utils/logger'
 
@@ -198,7 +198,4 @@ export class ComplianceService {
   }
 }
 
-// 模块级默认实例（步骤 6 将由 ServiceFactory 集中创建）
-export const complianceService = new ComplianceService(sceneService, auditService)
-
-export default complianceService
+// 步骤 6：模块级实例化已迁移到 serviceFactory.ts

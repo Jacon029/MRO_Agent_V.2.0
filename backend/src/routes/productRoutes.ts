@@ -1,6 +1,6 @@
 import type { ProductRecommendRequest, ProductRecommendResponse } from '../types/api'
 import type { ProductCategory, SceneType } from '../types/requirement'
-import { productService } from '../services/productService'
+import { productService } from '../services/serviceFactory'
 import { logger } from '../utils/logger'
 import { createErrorResponse, createSuccessResponse } from '../middlewares/errorHandler'
 

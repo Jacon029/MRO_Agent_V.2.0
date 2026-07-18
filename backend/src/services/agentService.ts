@@ -11,9 +11,9 @@
  *   flowState 持久化到 chat_sessions.context。
  *
  * 步骤 5 重构（mvp-assessment.md 4.2 节）：改为 class，构造函数注入 ChatSessionRepository。
- * aiService / complianceService / executeToolWithAudit 保留模块级 import：
+ * 步骤 6 重构：complianceService 改为构造函数注入（消除模块级实例依赖）。
+ * aiService / executeToolWithAudit 保留模块级 import：
  * - aiService 是 vi.mock 目标，需保持对象字面量
- * - complianceService 是单例 service（已通过模块级默认实例导出）
  * - executeToolWithAudit 是纯函数（接受 toolName/params/triggeredBy）
  */
 
@@ -30,7 +30,7 @@ import { loadPrompt } from '../prompts/loader'
 import type { Product } from '../types/product'
 import type { ComplianceResult, SceneType } from '../types/compliance'
 import type { ProductCategory } from '../types/requirement'
-import type { L3Provider } from './complianceService'
+import type { L3Provider, ComplianceService } from './complianceService'
 import {
   reducer,
   canEnterCompliance,
@@ -38,9 +38,7 @@ import {
   FlowState,
   FlowContext
 } from '../flow/stateMachine'
-import { complianceService } from './complianceService'
 import { ChatSessionRepository } from '../repositories/chatSessionRepository'
-import { getDb } from '../db/database'
 import { AGENT_MAX_LOOPS } from '../constants'
 import { logger } from '../utils/logger'
 
@@ -189,7 +187,10 @@ export function computeAgentFlow(
 }
 
 export class AgentService {
-  constructor(private chatSessionRepo: ChatSessionRepository) {}
+  constructor(
+    private chatSessionRepo: ChatSessionRepository,
+    private complianceService: ComplianceService
+  ) {}
 
   /**
    * 核心 ReAct 循环（T03 增强版）。
@@ -379,7 +380,7 @@ export class AgentService {
     if (opts.results) {
       results = opts.results
     } else if (opts.products && opts.scene) {
-      results = await complianceService.checkProducts(opts.products, opts.scene, opts.l3Provider)
+      results = await this.complianceService.checkProducts(opts.products, opts.scene, opts.l3Provider)
     } else {
       throw new Error('applyComplianceOutcome 需要 results，或 (products + scene)')
     }
@@ -403,7 +404,4 @@ export class AgentService {
   }
 }
 
-// 模块级默认实例（步骤 6 将由 ServiceFactory 集中创建）
-export const agentService = new AgentService(new ChatSessionRepository(getDb()))
-
-export default agentService
+// 步骤 6：模块级实例化已迁移到 serviceFactory.ts

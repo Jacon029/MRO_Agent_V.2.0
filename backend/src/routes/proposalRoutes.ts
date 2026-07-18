@@ -1,6 +1,6 @@
 import type { GenerateProposalRequest, GenerateProposalResponse } from '../types/api'
 import type { SceneType } from '../types/requirement'
-import { proposalService } from '../services/proposalService'
+import { proposalService } from '../services/serviceFactory'
 import { logger } from '../utils/logger'
 import { pdfService } from '../services/pdfService'
 import { createErrorResponse, createSuccessResponse } from '../middlewares/errorHandler'

@@ -16,7 +16,6 @@
 import { DEEPSEEK_API_KEY, DEEPSEEK_API_URL, WEB_SEARCH_CACHE_TTL } from '../config'
 import { loadPrompt } from '../prompts/loader'
 import { WebSearchCacheRepository } from '../repositories/webSearchCacheRepository'
-import { getDb } from '../db/database'
 import { logger } from '../utils/logger'
 
 // ============================================
@@ -451,5 +450,4 @@ export class WebSearchService {
   }
 }
 
-// 模块级默认实例（步骤 6 将由 ServiceFactory 集中创建）
-export const webSearchService = new WebSearchService(new WebSearchCacheRepository(getDb()))
+// 步骤 6：模块级实例化已迁移到 serviceFactory.ts

@@ -16,7 +16,6 @@
 import type { ComplianceRule, Scene, SceneType } from '../types/compliance'
 import { SceneRepository } from '../repositories/sceneRepository'
 import { ComplianceRuleRepository } from '../repositories/complianceRuleRepository'
-import { getDb } from '../db/database'
 
 /**
  * 高危场景集合：在此类场景下，原 suggestion（建议）规则升级为 required（必需）。
@@ -80,10 +79,4 @@ export class SceneService {
   }
 }
 
-// 模块级默认实例（步骤 6 将由 ServiceFactory 集中创建）
-export const sceneService = new SceneService(
-  new SceneRepository(getDb()),
-  new ComplianceRuleRepository(getDb())
-)
-
-export default sceneService
+// 步骤 6：模块级实例化已迁移到 serviceFactory.ts
