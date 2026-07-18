@@ -3,7 +3,7 @@
  * 按数据库查询接口设计，当前用 Mock 数据实现，后续可无缝替换为真实数据库查询
  */
 
-import type { SearchProductsParams, SearchSuppliersParams, SearchWebProductsParams, ScreenSuppliersParams, ToolCallResult } from './toolDefinitions'
+import type { SearchProductsParams, SearchSuppliersParams, SearchWebProductsParams, ScreenSuppliersParams, ToolCallResult } from '../modules/mro/tools'
 import type { ProductCategory, SceneType } from '../types/requirement'
 import { getDb } from '../db/database'
 import { ProductRepository } from '../repositories/productRepository'
@@ -15,6 +15,7 @@ import type { ToolCallLog } from '../types/agent'
 import { logger } from '../utils/logger'
 import { adjustScoreByCompliance } from '../services/productService'
 import { complianceService, productService, webSearchService } from '../services/serviceFactory'
+import { VALID_CATEGORIES } from '../modules/mro/categories'
 
 // ============================================
 // 步骤 5 重构：模块级 Repository 实例（替代原 database.ts 的 CRUD 函数）
@@ -24,11 +25,6 @@ import { complianceService, productService, webSearchService } from '../services
 const productRepo = new ProductRepository(getDb())
 const supplierRepo = new SupplierRepository(getDb())
 const toolCallLogRepo = new ToolCallLogRepository(getDb())
-
-/**
- * 有效的 category 枚举值
- */
-const VALID_CATEGORIES: ProductCategory[] = ['gloves', 'helmet', 'shoes', 'clothing', 'accessories']
 
 /**
  * 分页默认值和最大值

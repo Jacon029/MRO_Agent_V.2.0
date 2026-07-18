@@ -19,7 +19,7 @@
 
 import { aiService, AIResponse, Message, ToolDefinition } from './aiService'
 import { executeToolWithAudit } from '../tools/toolExecutor'
-import { agentTools } from '../tools/agentTools'
+import { agentTools } from '../modules/mro/tools'
 import type {
   AgentChatRequest,
   AgentChatResponse,

@@ -16,12 +16,7 @@
 import type { ComplianceRule, Scene, SceneType } from '../types/compliance'
 import { SceneRepository } from '../repositories/sceneRepository'
 import { ComplianceRuleRepository } from '../repositories/complianceRuleRepository'
-
-/**
- * 高危场景集合：在此类场景下，原 suggestion（建议）规则升级为 required（必需）。
- * 依据：焊接/化工/电气/矿山等场景事故后果严重，建议性防护缺失同样不可接受。
- */
-const HIGH_RISK_SCENES = new Set<SceneType>(['welding', 'chemical', 'electrical', 'mining'])
+import { HIGH_RISK_SCENES } from '../modules/mro/scenes'
 
 export class SceneService {
   constructor(

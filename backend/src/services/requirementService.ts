@@ -5,7 +5,7 @@
 
 import type { ParsedRequirement, SceneType, RequirementProduct, ProductCategory } from '../types/requirement'
 import { aiService, Message } from './aiService'
-import { tools } from '../tools/toolDefinitions'
+import { tools } from '../modules/mro/tools'
 import { executeTool } from '../tools/toolExecutor'
 import { loadPrompt } from '../prompts/loader'
 import { logger } from '../utils/logger'

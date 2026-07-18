@@ -1,13 +1,27 @@
 /**
- * 工具函数定义 - 符合 OpenAI Function Calling 规范
- * 工具函数作为 AI 可调用的外部函数，供 chatWithTools 使用
+ * MRO Agent 工具定义（阶段二步骤 2）。
+ *
+ * 职责：
+ * - 定义 MRO 专属的 6 个 Agent 工具（符合 OpenAI Function Calling 规范）。
+ * - 提供工具列表 + 名称常量供消费者 import。
+ *
+ * 步骤 2：合并原 tools/toolDefinitions.ts + tools/agentTools.ts 内容到此文件。
+ * - 消除原 `tools` 与 `agentTools` 数组的重复定义（agentTools 改为 tools 别名）。
+ * - 消除原 `TOOL_NAMES` 与 `AGENT_TOOL_NAMES` 常量的重复定义（AGENT_TOOL_NAMES 改为 TOOL_NAMES 别名）。
+ * - 保留两个名称 export 以保持消费者兼容（只需改 import 路径，不需改 import 名称）。
+ *
+ * 依据：
+ * - mvp-assessment.md 4.1 节：MRO 工具集中到 modules/mro/tools.ts。
+ * - AGENTS.md 禁止无意义向后兼容：消除重复定义，但保留别名以降低消费者改动范围。
  */
 
-import type { ProductCategory, SceneType } from '../types/requirement'
+import type { ProductCategory, SceneType } from '../../types/requirement'
 
-/**
- * search_products 工具参数
- */
+// ============================================
+// 工具参数类型
+// ============================================
+
+/** search_products 工具参数 */
 export interface SearchProductsParams {
   /** 产品品类 */
   category?: ProductCategory
@@ -19,9 +33,7 @@ export interface SearchProductsParams {
   limit?: number
 }
 
-/**
- * search_suppliers 工具参数
- */
+/** search_suppliers 工具参数 */
 export interface SearchSuppliersParams {
   /** 产品品类 */
   category?: ProductCategory
@@ -31,9 +43,7 @@ export interface SearchSuppliersParams {
   limit?: number
 }
 
-/**
- * search_web_products 工具参数（联网搜索电商平台的供应商/产品线索）
- */
+/** search_web_products 工具参数（联网搜索电商平台的供应商/产品线索） */
 export interface SearchWebProductsParams {
   /** 搜索关键词，如 "焊接手套 1688 厂家直销" */
   keyword: string
@@ -43,9 +53,7 @@ export interface SearchWebProductsParams {
   limit?: number
 }
 
-/**
- * screen_suppliers 工具参数（真实供应商筛选：推荐 + 三层合规 + 评分惩罚）
- */
+/** screen_suppliers 工具参数（真实供应商筛选：推荐 + 三层合规 + 评分惩罚） */
 export interface ScreenSuppliersParams {
   /** 需要筛选的产品品类列表 */
   categories: ProductCategory[]
@@ -55,9 +63,7 @@ export interface ScreenSuppliersParams {
   limit?: number
 }
 
-/**
- * 工具定义 - 符合 OpenAI Function Calling 规范
- */
+/** 工具定义 - 符合 OpenAI Function Calling 规范 */
 export interface ToolDefinition {
   type: 'function'
   function: {
@@ -71,9 +77,7 @@ export interface ToolDefinition {
   }
 }
 
-/**
- * 工具调用结果
- */
+/** 工具调用结果 */
 export interface ToolCallResult {
   toolName: string
   success: boolean
@@ -81,9 +85,27 @@ export interface ToolCallResult {
   error?: string
 }
 
-/**
- * search_products 工具定义
- */
+/** check_compliance 工具参数（保持原 agentTools.ts 的类型兼容） */
+export type CheckComplianceParams = {
+  products: Array<{
+    productId: string
+    name: string
+    category: ProductCategory
+  }>
+  scene: SceneType
+}
+
+/** recommend_products 工具参数（保持原 agentTools.ts 的类型兼容） */
+export type RecommendProductsParams = {
+  categories: ProductCategory[]
+  scene: SceneType
+}
+
+// ============================================
+// 工具定义
+// ============================================
+
+/** search_products 工具定义 */
 export const searchProductsTool: ToolDefinition = {
   type: 'function',
   function: {
@@ -119,9 +141,7 @@ export const searchProductsTool: ToolDefinition = {
   }
 }
 
-/**
- * search_suppliers 工具定义
- */
+/** search_suppliers 工具定义 */
 export const searchSuppliersTool: ToolDefinition = {
   type: 'function',
   function: {
@@ -152,9 +172,7 @@ export const searchSuppliersTool: ToolDefinition = {
   }
 }
 
-/**
- * check_compliance 工具定义 - 合规校验
- */
+/** check_compliance 工具定义 - 合规校验 */
 export const checkComplianceTool: ToolDefinition = {
   type: 'function',
   function: {
@@ -183,9 +201,7 @@ export const checkComplianceTool: ToolDefinition = {
   }
 }
 
-/**
- * recommend_products 工具定义 - 产品推荐
- */
+/** recommend_products 工具定义 - 产品推荐 */
 export const recommendProductsTool: ToolDefinition = {
   type: 'function',
   function: {
@@ -206,9 +222,7 @@ export const recommendProductsTool: ToolDefinition = {
   }
 }
 
-/**
- * search_web_products 工具定义 - 联网搜索
- */
+/** search_web_products 工具定义 - 联网搜索 */
 export const searchWebProductsTool: ToolDefinition = {
   type: 'function',
   function: {
@@ -226,9 +240,7 @@ export const searchWebProductsTool: ToolDefinition = {
   }
 }
 
-/**
- * screen_suppliers 工具定义 - 真实供应商筛选
- */
+/** screen_suppliers 工具定义 - 真实供应商筛选 */
 export const screenSuppliersTool: ToolDefinition = {
   type: 'function',
   function: {
@@ -250,8 +262,15 @@ export const screenSuppliersTool: ToolDefinition = {
   }
 }
 
+// ============================================
+// 工具列表 + 名称常量
+// ============================================
+
 /**
- * 所有工具定义列表
+ * 所有 MRO Agent 工具列表。
+ *
+ * 步骤 2：合并原 `tools`（toolDefinitions.ts）与 `agentTools`（agentTools.ts）数组。
+ * 两者内容完全相同，此处保留单一真源，`agentTools` 作为别名 export 保持消费者兼容。
  */
 export const tools: ToolDefinition[] = [
   searchProductsTool,
@@ -262,8 +281,14 @@ export const tools: ToolDefinition[] = [
   screenSuppliersTool
 ]
 
+/** `agentTools` 为 `tools` 的别名，保持原 agentTools.ts 消费者兼容 */
+export const agentTools: ToolDefinition[] = tools
+
 /**
- * 工具名称常量
+ * MRO Agent 工具名称常量。
+ *
+ * 步骤 2：合并原 `TOOL_NAMES`（toolDefinitions.ts）与 `AGENT_TOOL_NAMES`（agentTools.ts）。
+ * 两者内容完全相同，此处保留单一真源，`AGENT_TOOL_NAMES` 作为别名 export 保持消费者兼容。
  */
 export const TOOL_NAMES = {
   SEARCH_PRODUCTS: 'search_products',
@@ -273,3 +298,6 @@ export const TOOL_NAMES = {
   SEARCH_WEB_PRODUCTS: 'search_web_products',
   SCREEN_SUPPLIERS: 'screen_suppliers'
 } as const
+
+/** `AGENT_TOOL_NAMES` 为 `TOOL_NAMES` 的别名，保持原 agentTools.ts 消费者兼容 */
+export const AGENT_TOOL_NAMES = TOOL_NAMES
