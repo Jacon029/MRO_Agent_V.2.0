@@ -56,7 +56,8 @@ import { complianceService, arbitrate } from '../../services/complianceService'
 import { productService, adjustScoreByCompliance } from '../../services/productService'
 import { aiService } from '../../services/aiService'
 import { seedTestDb, assertSeedData } from '../helpers/seed'
-import { getAllProducts, closeDb } from '../../db/database'
+import { closeDb, getDb } from '../../db/database'
+import { ProductRepository } from '../../repositories/productRepository'
 import {
   CONSTRUCTION_HELMET_AI_RESPONSE,
   WELDING_GLOVES_AI_RESPONSE,
@@ -66,6 +67,9 @@ import {
   L3_LOW_CONFIDENCE
 } from '../fixtures/aiResponses'
 import type { AIResponse, L3Analysis } from '../../services/aiService'
+
+// 步骤 5 重构：模块级 ProductRepository 实例（替代原 database.ts 的 getAllProducts）
+const productRepo = new ProductRepository(getDb())
 
 // ============================================
 // 全局设置
@@ -127,7 +131,7 @@ describe('Smoke — 主链路能跑通', () => {
     expect(requirement.products.length).toBeGreaterThan(0)
 
     // Step 2: 合规校验（通过 l3Provider 注入避免依赖 aiService.analyzeCompliance 的默认行为）
-    const helmetProducts = getAllProducts().filter(p => p.category === requirement.products[0].category)
+    const helmetProducts = productRepo.getAll().filter(p => p.category === requirement.products[0].category)
     expect(helmetProducts.length).toBeGreaterThan(0)
 
     const complianceResults = await complianceService.checkProducts(
@@ -174,7 +178,7 @@ describe('正常路径 — 建筑工地安全帽采购', () => {
   })
 
   it('合规校验建筑场景的 helmet 产品 → L3 通过 → 最终 pass 或 warning', async () => {
-    const helmetProduct = getAllProducts().find(p => p.category === 'helmet')
+    const helmetProduct = productRepo.getAll().find(p => p.category === 'helmet')
     expect(helmetProduct).toBeDefined()
 
     const results = await complianceService.checkProducts(
@@ -319,7 +323,7 @@ describe('异常路径 — 合规状态影响推荐分数', () => {
 
 describe('异常路径 — 合规校验 L3 低置信触发挂起', () => {
   it('L3 置信度低于阈值 → 最终状态为 suspended 或 fail', async () => {
-    const product = getAllProducts().find(p => p.category === 'helmet')
+    const product = productRepo.getAll().find(p => p.category === 'helmet')
     expect(product).toBeDefined()
 
     const results = await complianceService.checkProducts(

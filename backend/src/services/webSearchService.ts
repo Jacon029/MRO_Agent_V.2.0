@@ -8,11 +8,15 @@
  * 配置方式（在 .env 中）：
  *   BOCHA_API_KEY=sk-xxx      # 可选
  *   TAVILY_API_KEY=tvly-xxx   # 可选
+ *
+ * 步骤 5 重构（mvp-assessment.md 4.2 节）：改为 class，构造函数注入 WebSearchCacheRepository。
+ * 外部 API / LLM 提取逻辑保留为模块级私有函数（无 db 依赖）；本服务承载缓存读写与降级编排。
  */
 
 import { DEEPSEEK_API_KEY, DEEPSEEK_API_URL, WEB_SEARCH_CACHE_TTL } from '../config'
 import { loadPrompt } from '../prompts/loader'
-import { getWebSearchCache, insertWebSearchCache } from '../db/database'
+import { WebSearchCacheRepository } from '../repositories/webSearchCacheRepository'
+import { getDb } from '../db/database'
 import { logger } from '../utils/logger'
 
 // ============================================
@@ -349,7 +353,9 @@ function validateResults(products: WebSearchProduct[]): WebSearchProduct[] {
 // 公开 API
 // ============================================
 
-export const webSearchService = {
+export class WebSearchService {
+  constructor(private cacheRepo: WebSearchCacheRepository) {}
+
   /**
    * 搜索产品（多级降级）
    *
@@ -357,16 +363,16 @@ export const webSearchService = {
    * @param context   可选的上下文信息（如 "建筑工地50人使用"）
    * @returns         搜索结果
    */
-  search: async (
+  async search(
     keyword: string,
     context?: string
-  ): Promise<WebSearchResult> => {
+  ): Promise<WebSearchResult> {
     const startTime = Date.now()
     const enhanced = enhanceKeyword(keyword)
     const searchContext = context || `采购需求：${keyword}`
 
     // ---- 命中缓存（TTL 内）：直接返回，避免重复请求外部 API / LLM ----
-    const cached = getWebSearchCache(keyword)
+    const cached = this.cacheRepo.get(keyword)
     if (cached) {
       logger.tool('命中 web_search_cache', { keyword })
       return { ...cached, cacheHit: true }
@@ -418,7 +424,7 @@ export const webSearchService = {
 
     // ---- 写入缓存（TTL 取 WEB_SEARCH_CACHE_TTL，默认 24h） ----
     try {
-      insertWebSearchCache(keyword, JSON.stringify(result), WEB_SEARCH_CACHE_TTL)
+      this.cacheRepo.insert(keyword, JSON.stringify(result), WEB_SEARCH_CACHE_TTL)
     } catch (error: any) {
       logger.warn('写入 web_search_cache 失败', { error: error.message })
     }
@@ -431,12 +437,12 @@ export const webSearchService = {
       cacheHit: false
     })
     return { ...result, cacheHit: false }
-  },
+  }
 
   /**
    * 检查搜索 API 可用性
    */
-  getAvailableSources: (): string[] => {
+  getAvailableSources(): string[] {
     const sources: string[] = []
     if (BOCHA_API_KEY) sources.push('bocha')
     if (TAVILY_API_KEY) sources.push('tavily')
@@ -444,3 +450,6 @@ export const webSearchService = {
     return sources
   }
 }
+
+// 模块级默认实例（步骤 6 将由 ServiceFactory 集中创建）
+export const webSearchService = new WebSearchService(new WebSearchCacheRepository(getDb()))

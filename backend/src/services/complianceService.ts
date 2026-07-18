@@ -16,6 +16,9 @@
  *   else（低置信）→'suspended'。
  *
  * 每次判定后 auditService.logComplianceCheck 落库（suspendedBy='system' 仅当 suspended）。
+ *
+ * 步骤 5 重构（mvp-assessment.md 4.2 节）：改为 class，构造函数注入 SceneService + AuditService。
+ * aiService / ruleEngine 保留模块级 import（前者是 mock 目标需保持对象字面量；后者是纯函数）。
  */
 
 import type {
@@ -29,9 +32,9 @@ import type {
 } from '../types/compliance'
 import type { Product } from '../types/product'
 import { evaluate } from './ruleEngine'
-import { sceneService } from './sceneService'
+import { SceneService, sceneService } from './sceneService'
 import { aiService } from './aiService'
-import { auditService } from './auditService'
+import { AuditService, auditService } from './auditService'
 import { COMPLIANCE_CONFIDENCE_THRESHOLD } from '../config'
 import { logger } from '../utils/logger'
 
@@ -97,42 +100,47 @@ function deriveAuditMeta(
   return { layer: 'ai', confidence: l3Confidence, triggeredBy: 'ai', suspendedBy: null }
 }
 
-/**
- * 构建 L1 + L2 检查项集合。
- * - L1：对每条适用规则 evaluate；isRequired 不通过 → fail，否则 pass。
- * - L2：sceneService.adaptForScene 升降级严重度后，按规则场景归属标记 layer。
- */
-function buildChecks(product: Product, scene: Scene | null): ComplianceCheckItem[] {
-  const applicable = sceneService.getApplicableRules(product.category, scene?.id)
-  const adapted = sceneService.adaptForScene(applicable, scene)
+export class ComplianceService {
+  constructor(
+    private sceneService: SceneService,
+    private auditService: AuditService
+  ) {}
 
-  const checks: ComplianceCheckItem[] = []
-  for (const rule of adapted) {
-    const passed = evaluate(rule, product, scene ?? undefined)
-    let status: ComplianceStatus
-    if (!passed && rule.isRequired) status = 'fail'
-    else if (!passed && !rule.isRequired) status = 'warning'
-    else status = 'pass'
+  /**
+   * 构建 L1 + L2 检查项集合。
+   * - L1：对每条适用规则 evaluate；isRequired 不通过 → fail，否则 pass。
+   * - L2：sceneService.adaptForScene 升降级严重度后，按规则场景归属标记 layer。
+   */
+  private buildChecks(product: Product, scene: Scene | null): ComplianceCheckItem[] {
+    const applicable = this.sceneService.getApplicableRules(product.category, scene?.id)
+    const adapted = this.sceneService.adaptForScene(applicable, scene)
 
-    checks.push({
-      ruleId: rule.id,
-      ruleName: rule.name,
-      standard: rule.standard,
-      status,
-      message:
-        status === 'pass'
-          ? '符合标准要求'
-          : `不符合要求：${rule.description}`,
-      level: rule.isRequired ? 'required' : 'suggestion',
-      confidence: 1.0,
-      // 场景专属规则（含高危升级）归 L2 scene 层，全局规则归 L1 hard_rule 层
-      layer: rule.scene ? 'scene' : 'hard_rule'
-    })
+    const checks: ComplianceCheckItem[] = []
+    for (const rule of adapted) {
+      const passed = evaluate(rule, product, scene ?? undefined)
+      let status: ComplianceStatus
+      if (!passed && rule.isRequired) status = 'fail'
+      else if (!passed && !rule.isRequired) status = 'warning'
+      else status = 'pass'
+
+      checks.push({
+        ruleId: rule.id,
+        ruleName: rule.name,
+        standard: rule.standard,
+        status,
+        message:
+          status === 'pass'
+            ? '符合标准要求'
+            : `不符合要求：${rule.description}`,
+        level: rule.isRequired ? 'required' : 'suggestion',
+        confidence: 1.0,
+        // 场景专属规则（含高危升级）归 L2 scene 层，全局规则归 L1 hard_rule 层
+        layer: rule.scene ? 'scene' : 'hard_rule'
+      })
+    }
+    return checks
   }
-  return checks
-}
 
-export const complianceService = {
   /**
    * 对完整 Product 列表执行三层合规校验。
    * @param products   完整产品对象数组（调用方负责解析为全量 Product）
@@ -140,16 +148,16 @@ export const complianceService = {
    * @param l3Provider 可选 L3 提供方；缺省使用 aiService.analyzeCompliance（真实 AI）
    * @returns 填充 confidence / layer 的 ComplianceResult 数组（每条均落审计库）
    */
-  checkProducts: async (
+  async checkProducts(
     products: Product[],
     scene: SceneType,
     l3Provider?: L3Provider
-  ): Promise<ComplianceResult[]> => {
-    const sceneObj = sceneService.getSceneById(scene)
+  ): Promise<ComplianceResult[]> {
+    const sceneObj = this.sceneService.getSceneById(scene)
     const results: ComplianceResult[] = []
 
     for (const product of products) {
-      const checks = buildChecks(product, sceneObj)
+      const checks = this.buildChecks(product, sceneObj)
 
       const l3: L3Result = l3Provider
         ? await l3Provider(product.name, sceneObj?.label ?? scene)
@@ -163,7 +171,7 @@ export const complianceService = {
         l3.confidence
       )
 
-      auditService.logComplianceCheck({
+      this.auditService.logComplianceCheck({
         productId: product.id,
         scene: scene ?? '',
         status: finalStatus,
@@ -189,5 +197,8 @@ export const complianceService = {
     return results
   }
 }
+
+// 模块级默认实例（步骤 6 将由 ServiceFactory 集中创建）
+export const complianceService = new ComplianceService(sceneService, auditService)
 
 export default complianceService

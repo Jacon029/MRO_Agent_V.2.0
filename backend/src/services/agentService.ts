@@ -9,6 +9,12 @@
  * - 按 stateMachine 推进 flowState：require requirementAnalysisComplete 方可进合规；
  *   suspended → SUSPENDED 并落审核队列（complianceService 已写）；hasBlockingFail → 阻断方案概览；
  *   flowState 持久化到 chat_sessions.context。
+ *
+ * 步骤 5 重构（mvp-assessment.md 4.2 节）：改为 class，构造函数注入 ChatSessionRepository。
+ * aiService / complianceService / executeToolWithAudit 保留模块级 import：
+ * - aiService 是 vi.mock 目标，需保持对象字面量
+ * - complianceService 是单例 service（已通过模块级默认实例导出）
+ * - executeToolWithAudit 是纯函数（接受 toolName/params/triggeredBy）
  */
 
 import { aiService, AIResponse, Message, ToolDefinition } from './aiService'
@@ -33,10 +39,8 @@ import {
   FlowContext
 } from '../flow/stateMachine'
 import { complianceService } from './complianceService'
-import {
-  getChatSession,
-  upsertChatSession
-} from '../db/database'
+import { ChatSessionRepository } from '../repositories/chatSessionRepository'
+import { getDb } from '../db/database'
 import { AGENT_MAX_LOOPS } from '../constants'
 import { logger } from '../utils/logger'
 
@@ -184,7 +188,9 @@ export function computeAgentFlow(
   return { flowState: state, context: flowCtx }
 }
 
-export const agentService = {
+export class AgentService {
+  constructor(private chatSessionRepo: ChatSessionRepository) {}
+
   /**
    * 核心 ReAct 循环（T03 增强版）。
    * @param message  用户输入消息
@@ -193,19 +199,19 @@ export const agentService = {
    * @param sessionId 可选会话 ID；不传则新建并持久化 flowState
    * @returns Agent 聊天响应（含 sessionId 与 flowState）
    */
-  chatWithReAct: async (
+  async chatWithReAct(
     message: string,
     context?: { scene?: string; categories?: string[] },
     options?: { maxLoops?: number; includeReasoning?: boolean },
     sessionId?: string
-  ): Promise<AgentChatResponse> => {
+  ): Promise<AgentChatResponse> {
     const startTime = Date.now()
     const maxLoops = options?.maxLoops || AGENT_MAX_LOOPS
     const includeReasoning = options?.includeReasoning || false
 
     // ---- 会话与 flowState 持久化 ----
     const resolvedSessionId = sessionId || generateSessionId()
-    let session = getChatSession(resolvedSessionId)
+    let session = this.chatSessionRepo.get(resolvedSessionId)
     let currentFlowState: FlowState = 'REQUIREMENT_INPUT'
     if (session) {
       try {
@@ -215,7 +221,7 @@ export const agentService = {
         currentFlowState = 'REQUIREMENT_INPUT'
       }
     } else {
-      upsertChatSession(resolvedSessionId, 'Agent 会话', JSON.stringify({ flowState: currentFlowState } as SessionContext))
+      this.chatSessionRepo.upsert(resolvedSessionId, 'Agent 会话', JSON.stringify({ flowState: currentFlowState } as SessionContext))
     }
 
     // 需求分析完成：用户已提供场景/品类上下文即视为已完成需求分析
@@ -306,7 +312,7 @@ export const agentService = {
         didRecommend
       })
       finalFlowState = flowState
-      upsertChatSession(resolvedSessionId, 'Agent 会话', JSON.stringify({
+      this.chatSessionRepo.upsert(resolvedSessionId, 'Agent 会话', JSON.stringify({
         flowState: finalFlowState,
         extra: { hasBlockingFail, hasSuspended, requirementAnalysisComplete }
       } as SessionContext))
@@ -334,7 +340,7 @@ export const agentService = {
       },
       timestamp: new Date().toISOString()
     }
-  },
+  }
 
   /**
    * 合规结果 → flowState 收口（供 Agent 主流程与验证脚本直接调用，不依赖 AI）。
@@ -345,7 +351,7 @@ export const agentService = {
    *
    * 返回计算后的 flowState、guard 上下文与合规结果，并持久化到 chat_sessions.context。
    */
-  applyComplianceOutcome: async (
+  async applyComplianceOutcome(
     sessionId: string,
     opts: {
       products?: Product[]
@@ -353,14 +359,14 @@ export const agentService = {
       results?: ComplianceResult[]
       l3Provider?: L3Provider
     }
-  ): Promise<{ flowState: FlowState; context: FlowContext; results: ComplianceResult[] }> => {
+  ): Promise<{ flowState: FlowState; context: FlowContext; results: ComplianceResult[] }> {
     // 确保会话存在
-    if (!getChatSession(sessionId)) {
-      upsertChatSession(sessionId, 'compliance-flow', JSON.stringify({ flowState: 'COMPLIANCE_CHECK' } as SessionContext))
+    if (!this.chatSessionRepo.get(sessionId)) {
+      this.chatSessionRepo.upsert(sessionId, 'compliance-flow', JSON.stringify({ flowState: 'COMPLIANCE_CHECK' } as SessionContext))
     }
 
     let currentFlowState: FlowState = 'COMPLIANCE_CHECK'
-    const existing = getChatSession(sessionId)
+    const existing = this.chatSessionRepo.get(sessionId)
     if (existing) {
       try {
         currentFlowState = (JSON.parse(existing.context) as SessionContext).flowState || 'COMPLIANCE_CHECK'
@@ -388,7 +394,7 @@ export const agentService = {
       didRecommend: false
     })
 
-    upsertChatSession(sessionId, 'compliance-flow', JSON.stringify({
+    this.chatSessionRepo.upsert(sessionId, 'compliance-flow', JSON.stringify({
       flowState,
       extra: { hasBlockingFail, hasSuspended }
     } as SessionContext))
@@ -396,5 +402,8 @@ export const agentService = {
     return { flowState, context, results }
   }
 }
+
+// 模块级默认实例（步骤 6 将由 ServiceFactory 集中创建）
+export const agentService = new AgentService(new ChatSessionRepository(getDb()))
 
 export default agentService

@@ -1,7 +1,8 @@
 import type { Product } from '../types/product'
 import type { ProductCategory, SceneType } from '../types/requirement'
 import type { ComplianceStatus } from '../types/compliance'
-import { getAllProducts } from '../db/database'
+import { ProductRepository } from '../repositories/productRepository'
+import { getDb } from '../db/database'
 import { DEEPSEEK_API_KEY, DEEPSEEK_API_URL } from '../config'
 import { logger } from '../utils/logger'
 
@@ -274,19 +275,30 @@ export function adjustScoreByCompliance(matchScore: number, status: ComplianceSt
   }
 }
 
-export const productService = {
+/**
+ * 产品推荐服务（步骤 5 重构：改为 class，构造函数注入 ProductRepository）。
+ * 通过 Repository 访问 products 表；本服务承载推荐评分业务语义。
+ */
+export class ProductService {
+  constructor(private productRepo: ProductRepository) {}
+
+  /** 按 ID 获取单个产品；不存在返回 null（供 complianceRoutes 使用） */
+  getById(id: string): Product | null {
+    return this.productRepo.getById(id)
+  }
+
   /**
    * 获取推荐产品（带 5 维评分）
    * 优先使用 LLM 驱动评分，失败时降级为规则评分
    */
-  getRecommendedProducts: async (
+  async getRecommendedProducts(
     categories: ProductCategory[],
     scene: SceneType
-  ): Promise<RecommendedProduct[]> => {
+  ): Promise<RecommendedProduct[]> {
     // 收集所有候选产品
     const allCandidates: Product[] = []
     for (const category of categories) {
-      allCandidates.push(...getAllProducts().filter(p => p.category === category))
+      allCandidates.push(...this.productRepo.getAll().filter(p => p.category === category))
     }
 
     if (allCandidates.length === 0) return []
@@ -328,16 +340,16 @@ export const productService = {
 
     scored.sort((a, b) => b.matchScore - a.matchScore)
     return scored.slice(0, 5)
-  },
+  }
 
   /**
    * 按品类获取产品
    */
-  getProductsByCategory: (
+  getProductsByCategory(
     category: ProductCategory,
     scene: SceneType
-  ): RecommendedProduct[] => {
-    const categoryProducts = getAllProducts().filter(p => p.category === category)
+  ): RecommendedProduct[] {
+    const categoryProducts = this.productRepo.getAll().filter(p => p.category === category)
 
     const scoredProducts = categoryProducts.map(product => {
       const { score, reasons } = calculateFallbackScore(product, category, scene)
@@ -352,3 +364,6 @@ export const productService = {
     return scoredProducts
   }
 }
+
+// 模块级默认实例（步骤 6 将由 ServiceFactory 集中创建）
+export const productService = new ProductService(new ProductRepository(getDb()))

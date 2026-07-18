@@ -2,7 +2,9 @@ import type { Proposal, ProposalProduct } from '../types/proposal'
 import type { SceneType, ProductCategory } from '../types/requirement'
 import type { Supplier } from '../types/supplier'
 import type { ComplianceStatus } from '../types/compliance'
-import { getProductById, getNextProposalSequence } from '../db/database'
+import { ProductRepository } from '../repositories/productRepository'
+import { ProposalSequenceRepository } from '../repositories/proposalSequenceRepository'
+import { getDb } from '../db/database'
 
 interface GenerateProposalInput {
   products: { id: string; quantity: number }[]
@@ -19,28 +21,37 @@ interface ProductDetail {
   complianceStatus: ComplianceStatus
 }
 
-const getProductDetail = (productId: string): ProductDetail | null => {
-  const product = getProductById(productId)
-  if (!product) return null
+/**
+ * 方案生成服务（步骤 5 重构：改为 class，构造函数注入 ProductRepository + ProposalSequenceRepository）。
+ * 通过 Repository 访问 products 表 + proposal_sequences 表；本服务承载方案生成业务语义。
+ */
+export class ProposalService {
+  constructor(
+    private productRepo: ProductRepository,
+    private proposalSeqRepo: ProposalSequenceRepository
+  ) {}
 
-  return {
-    id: product.id,
-    name: product.name,
-    category: product.category,
-    price: product.price,
-    supplier: product.supplier,
-    complianceStatus: product.complianceStatus || 'pass'
+  private getProductDetail(productId: string): ProductDetail | null {
+    const product = this.productRepo.getById(productId)
+    if (!product) return null
+
+    return {
+      id: product.id,
+      name: product.name,
+      category: product.category,
+      price: product.price,
+      supplier: product.supplier,
+      complianceStatus: product.complianceStatus || 'pass'
+    }
   }
-}
 
-export const proposalService = {
-  generate: (input: GenerateProposalInput): Proposal => {
+  generate(input: GenerateProposalInput): Proposal {
     const proposalProducts: ProposalProduct[] = []
     let totalAmount = 0
     let passCount = 0
 
     for (const item of input.products) {
-      const productDetail = getProductDetail(item.id)
+      const productDetail = this.getProductDetail(item.id)
       if (!productDetail) continue
 
       const totalPrice = productDetail.price * item.quantity
@@ -68,7 +79,7 @@ export const proposalService = {
       : 0
 
     return {
-      id: getNextProposalSequence(),
+      id: this.proposalSeqRepo.getNext(),
       requirementId: input.requirementId,
       scene: input.scene,
       products: proposalProducts,
@@ -78,3 +89,9 @@ export const proposalService = {
     }
   }
 }
+
+// 模块级默认实例（步骤 6 将由 ServiceFactory 集中创建）
+export const proposalService = new ProposalService(
+  new ProductRepository(getDb()),
+  new ProposalSequenceRepository(getDb())
+)

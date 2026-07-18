@@ -13,9 +13,13 @@
 
 import type { FlowState, FlowEvent, FlowContext } from '../flow/stateMachine'
 import { reducer } from '../flow/stateMachine'
-import { getChatSession, upsertChatSession, updateSessionContext } from '../db/database'
+import { ChatSessionRepository } from '../repositories/chatSessionRepository'
+import { getDb } from '../db/database'
 import { logger } from '../utils/logger'
 import { createErrorResponse, createSuccessResponse } from '../middlewares/errorHandler'
+
+// 步骤 5 重构：模块级 ChatSessionRepository 实例（替代原 database.ts 的 chat_sessions CRUD）
+const chatSessionRepo = new ChatSessionRepository(getDb())
 
 // ==================== 类型定义 ====================
 
@@ -60,7 +64,7 @@ export const flowRoutes = (router: any) => {
     const startTime = Date.now()
     try {
       const { sessionId } = req.params
-      const session = getChatSession(sessionId)
+      const session = chatSessionRepo.get(sessionId)
 
       if (!session) {
         return res.status(404).json(createErrorResponse('NOT_FOUND', `会话不存在: ${sessionId}`))
@@ -102,7 +106,7 @@ export const flowRoutes = (router: any) => {
         ))
       }
 
-      const existing = getChatSession(sessionId)
+      const existing = chatSessionRepo.get(sessionId)
       let currentFlowState: FlowState = 'IDLE'
       let currentExtra: FlowContext = {}
       if (existing) {
@@ -122,9 +126,9 @@ export const flowRoutes = (router: any) => {
 
       const newContext = JSON.stringify({ flowState: nextState, extra: ctx })
       if (existing) {
-        updateSessionContext(sessionId, newContext)
+        chatSessionRepo.updateContext(sessionId, newContext)
       } else {
-        upsertChatSession(sessionId, 'flow', newContext)
+        chatSessionRepo.upsert(sessionId, 'flow', newContext)
       }
 
       logger.access('推进流程状态', {

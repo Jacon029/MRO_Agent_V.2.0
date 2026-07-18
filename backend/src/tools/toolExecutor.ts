@@ -5,7 +5,10 @@
 
 import type { SearchProductsParams, SearchSuppliersParams, SearchWebProductsParams, ScreenSuppliersParams, ToolCallResult } from './toolDefinitions'
 import type { ProductCategory, SceneType } from '../types/requirement'
-import { getAllProducts, getAllSuppliers, getProductById, insertToolCallLog } from '../db/database'
+import { getDb } from '../db/database'
+import { ProductRepository } from '../repositories/productRepository'
+import { SupplierRepository } from '../repositories/supplierRepository'
+import { ToolCallLogRepository } from '../repositories/toolCallLogRepository'
 import type { Supplier } from '../types/supplier'
 import type { Product } from '../types/product'
 import type { ToolCallLog } from '../types/agent'
@@ -13,6 +16,15 @@ import { logger } from '../utils/logger'
 import { complianceService } from '../services/complianceService'
 import { productService, adjustScoreByCompliance } from '../services/productService'
 import { webSearchService } from '../services/webSearchService'
+
+// ============================================
+// 步骤 5 重构：模块级 Repository 实例（替代原 database.ts 的 CRUD 函数）
+// toolExecutor 保持函数式导出，内部改用 Repository 访问数据；
+// 步骤 6 将由 ServiceFactory 集中创建并注入。
+// ============================================
+const productRepo = new ProductRepository(getDb())
+const supplierRepo = new SupplierRepository(getDb())
+const toolCallLogRepo = new ToolCallLogRepository(getDb())
 
 /**
  * 有效的 category 枚举值
@@ -109,7 +121,7 @@ export async function searchProducts(params: SearchProductsParams): Promise<Tool
 
     logger.tool('searchProducts Validation passed', { category: categoryValidation.normalized, scene: sceneValidation.normalized })
 
-    let filteredProducts = [...getAllProducts()]
+    let filteredProducts = [...productRepo.getAll()]
     logger.tool('searchProducts Initial product count', { count: filteredProducts.length })
 
     if (categoryValidation.normalized) {
@@ -218,7 +230,7 @@ export async function searchSuppliers(params: SearchSuppliersParams): Promise<To
 
     logger.tool('searchSuppliers Validation passed', { category: categoryValidation.normalized })
 
-    let filteredSuppliers = [...getAllSuppliers()]
+    let filteredSuppliers = [...supplierRepo.getAll()]
     logger.tool('searchSuppliers Initial supplier count', { count: filteredSuppliers.length })
 
     if (categoryValidation.normalized) {
@@ -288,7 +300,7 @@ async function checkCompliance(params: {
   try {
     // 按 productId 解析完整 Product 对象（checkProducts 需要完整产品字段）
     const fullProducts = params.products
-      .map(p => getProductById(p.productId))
+      .map(p => productRepo.getById(p.productId))
       .filter((p): p is Product => p !== null)
 
     const results = await complianceService.checkProducts(fullProducts, params.scene)
@@ -558,7 +570,7 @@ export async function executeToolWithAudit(
       createdAt: new Date().toISOString()
     }
     try {
-      insertToolCallLog(failLog)
+      toolCallLogRepo.insert(failLog)
     } catch {
       // 审计写入失败不应影响主流程
     }
@@ -581,7 +593,7 @@ export async function executeToolWithAudit(
     createdAt: new Date().toISOString()
   }
   try {
-    insertToolCallLog(log)
+    toolCallLogRepo.insert(log)
   } catch {
     // 审计写入失败不应影响主流程
   }

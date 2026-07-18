@@ -2,7 +2,7 @@ import type { CheckComplianceRequest, CheckComplianceResponse, ResolveCompliance
 import type { Product } from '../types/product'
 import { complianceService } from '../services/complianceService'
 import { auditService } from '../services/auditService'
-import { getProductById } from '../db/database'
+import { productService } from '../services/productService'
 import { logger } from '../utils/logger'
 import { createErrorResponse, createSuccessResponse } from '../middlewares/errorHandler'
 
@@ -25,7 +25,7 @@ export const complianceRoutes = (router: any) => {
 
       // 按 id 解析完整 Product 对象（checkProducts 需要完整产品字段）
       const fullProducts = (products as Array<{ id: string }>)
-        .map((p) => getProductById(p.id))
+        .map((p) => productService.getById(p.id))
         .filter((p): p is Product => p !== null)
 
       if (fullProducts.length === 0) {

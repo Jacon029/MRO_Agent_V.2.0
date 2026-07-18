@@ -3,12 +3,17 @@
  *
  * 职责：给定一个产品，查询内部供应商价格 + 联网电商价格，返回价格对比列表。
  * 产品推荐模块产出"哪个产品好"，比价模块产出"去哪买划算"。
+ *
+ * 步骤 5 重构（mvp-assessment.md 4.2 节）：改为 class，构造函数注入
+ * ProductRepository + SupplierRepository + WebSearchService。
  */
 
-import { getProductsByCategory, getAllSuppliers } from '../db/database'
 import type { ProductCategory, SceneType } from '../types/requirement'
-import type { Supplier } from '../types/supplier'
-import { webSearchService } from './webSearchService'
+import type { Product } from '../types/product'
+import { ProductRepository } from '../repositories/productRepository'
+import { WebSearchCacheRepository } from '../repositories/webSearchCacheRepository'
+import { getDb } from '../db/database'
+import { WebSearchService } from './webSearchService'
 import { logger } from '../utils/logger'
 
 // ============================================
@@ -39,26 +44,42 @@ export interface CompareResult {
   webCount: number
 }
 
-// ============================================
-// 内部库询价
-// ============================================
+export class PriceComparisonService {
+  constructor(
+    private productRepo: ProductRepository,
+    private webSearchService: WebSearchService
+  ) {}
 
-function queryInternal(
-  productName: string,
-  category: ProductCategory
-): PriceEntry[] {
-  const products = getProductsByCategory(category)
-  const suppliers = getAllSuppliers()
+  // ============================================
+  // 内部库询价
+  // ============================================
 
-  const matched = products.filter(p =>
-    p.name.includes(productName) ||
-    productName.includes(p.name) ||
-    p.name.toLowerCase().includes(productName.toLowerCase())
-  )
+  private queryInternal(
+    productName: string,
+    category: ProductCategory
+  ): PriceEntry[] {
+    const products = this.productRepo.getByCategory(category)
 
-  if (matched.length === 0) {
-    // 品类匹配宽松兜底
-    return products.slice(0, 3).map(p => ({
+    const matched = products.filter(p =>
+      p.name.includes(productName) ||
+      productName.includes(p.name) ||
+      p.name.toLowerCase().includes(productName.toLowerCase())
+    )
+
+    if (matched.length === 0) {
+      // 品类匹配宽松兜底
+      return products.slice(0, 3).map(p => ({
+        source: 'internal' as const,
+        supplierName: p.supplier?.name || '未知',
+        supplierRating: p.supplier?.rating,
+        productName: p.name,
+        price: p.price,
+        priceDisplay: `¥${p.price}`,
+        notes: p.brand ? `${p.brand} ${p.model || ''}` : undefined
+      }))
+    }
+
+    return matched.slice(0, 3).map(p => ({
       source: 'internal' as const,
       supplierName: p.supplier?.name || '未知',
       supplierRating: p.supplier?.rating,
@@ -69,74 +90,62 @@ function queryInternal(
     }))
   }
 
-  return matched.slice(0, 3).map(p => ({
-    source: 'internal' as const,
-    supplierName: p.supplier?.name || '未知',
-    supplierRating: p.supplier?.rating,
-    productName: p.name,
-    price: p.price,
-    priceDisplay: `¥${p.price}`,
-    notes: p.brand ? `${p.brand} ${p.model || ''}` : undefined
-  }))
-}
+  // ============================================
+  // 联网电商询价
+  // ============================================
 
-// ============================================
-// 联网电商询价
-// ============================================
+  private async queryWeb(
+    productName: string,
+    category: string
+  ): Promise<PriceEntry[]> {
+    try {
+      const keyword = `${productName} ${category}`
+      const result = await this.webSearchService.search(keyword)
 
-async function queryWeb(
-  productName: string,
-  category: string
-): Promise<PriceEntry[]> {
-  try {
-    const keyword = `${productName} ${category}`
-    const result = await webSearchService.search(keyword)
+      if (!result.products || result.products.length === 0) {
+        return []
+      }
 
-    if (!result.products || result.products.length === 0) {
+      return result.products.slice(0, 5).map(p => ({
+        source: 'web' as const,
+        supplierName: p.shopName || '电商商家',
+        productName: p.productName,
+        price: p.priceRange,
+        priceDisplay: p.priceRange ? `¥${p.priceRange}` : '见商品页',
+        platform: p.platform,
+        url: p.url,
+        deliveryFrom: p.deliveryFrom || undefined,
+        freeShipping: p.freeShipping,
+        moq: p.moq || undefined,
+        notes: [
+          p.freeShipping ? '包邮' : '',
+          p.deliveryFrom ? `发货地${p.deliveryFrom}` : '',
+          p.rating ? `好评${p.rating}%` : '',
+          p.returnsPolicy || ''
+        ].filter(Boolean).join(' ') || undefined
+      }))
+    } catch (error: any) {
+      logger.warn('联网询价异常', { error: error.message })
       return []
     }
-
-    return result.products.slice(0, 5).map(p => ({
-      source: 'web' as const,
-      supplierName: p.shopName || '电商商家',
-      productName: p.productName,
-      price: p.priceRange,
-      priceDisplay: p.priceRange ? `¥${p.priceRange}` : '见商品页',
-      platform: p.platform,
-      url: p.url,
-      deliveryFrom: p.deliveryFrom || undefined,
-      freeShipping: p.freeShipping,
-      moq: p.moq || undefined,
-      notes: [
-        p.freeShipping ? '包邮' : '',
-        p.deliveryFrom ? `发货地${p.deliveryFrom}` : '',
-        p.rating ? `好评${p.rating}%` : '',
-        p.returnsPolicy || ''
-      ].filter(Boolean).join(' ') || undefined
-    }))
-  } catch (error: any) {
-    logger.warn('联网询价异常', { error: error.message })
-    return []
   }
-}
 
-// ============================================
-// 公开 API
-// ============================================
+  // ============================================
+  // 公开 API
+  // ============================================
 
-export const priceComparisonService = {
   /**
    * 对比产品价格
    */
-  compare: async (
+  async compare(
     productName: string,
     category: ProductCategory,
     scene?: SceneType
-  ): Promise<CompareResult> => {
+  ): Promise<CompareResult> {
     // 并行查询
     const [internalPrices, webPrices] = await Promise.all([
-      Promise.resolve(queryInternal(productName, category)),
-      queryWeb(productName, category)
+      Promise.resolve(this.queryInternal(productName, category)),
+      this.queryWeb(productName, category)
     ])
 
     const allPrices = [...internalPrices, ...webPrices]
@@ -157,3 +166,9 @@ export const priceComparisonService = {
     }
   }
 }
+
+// 模块级默认实例（步骤 6 将由 ServiceFactory 集中创建）
+export const priceComparisonService = new PriceComparisonService(
+  new ProductRepository(getDb()),
+  new WebSearchService(new WebSearchCacheRepository(getDb()))
+)
