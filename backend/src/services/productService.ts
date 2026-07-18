@@ -3,6 +3,7 @@ import type { ProductCategory, SceneType } from '../types/requirement'
 import type { ComplianceStatus } from '../types/compliance'
 import { getAllProducts } from '../db/database'
 import { DEEPSEEK_API_KEY, DEEPSEEK_API_URL } from '../config'
+import { logger } from '../utils/logger'
 
 interface RecommendedProduct extends Product {
   matchScore: number
@@ -175,7 +176,7 @@ async function scoreWithLLM(
     })
 
     if (!response.ok) {
-      console.warn('[ProductService] LLM 评分请求失败:', response.status)
+      logger.warn('LLM 评分请求失败', { status: response.status })
       return null
     }
 
@@ -183,7 +184,7 @@ async function scoreWithLLM(
     const content = data?.choices?.[0]?.message?.content || ''
     const jsonMatch = content.match(/\[[\s\S]*\]/)
     if (!jsonMatch) {
-      console.warn('[ProductService] LLM 评分返回格式无法解析')
+      logger.warn('LLM 评分返回格式无法解析')
       return null
     }
 
@@ -224,10 +225,10 @@ async function scoreWithLLM(
       })
     }
 
-    console.log(`[ProductService] LLM 评分完成: ${result.size} 个产品`)
+    logger.access('LLM 评分完成', { count: result.size })
     return result.size > 0 ? result : null
   } catch (error: any) {
-    console.warn('[ProductService] LLM 评分异常，降级使用规则评分:', error.message)
+    logger.warn('LLM 评分异常，降级使用规则评分', { error: error.message })
     return null
   }
 }
@@ -319,7 +320,7 @@ export const productService = {
     }
 
     // 降级：使用原有规则评分
-    console.log('[ProductService] 使用规则评分（降级方案）')
+    logger.access('使用规则评分（降级方案）')
     const scored = allCandidates.map(product => {
       const { score, reasons } = calculateFallbackScore(product, product.category, scene)
       return { ...product, matchScore: score, matchReasons: reasons }

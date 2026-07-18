@@ -1,6 +1,8 @@
-import type { ApiResponse, ProductRecommendRequest, ProductRecommendResponse } from '../types/api'
+import type { ProductRecommendRequest, ProductRecommendResponse } from '../types/api'
 import type { ProductCategory, SceneType } from '../types/requirement'
 import { productService } from '../services/productService'
+import { logger } from '../utils/logger'
+import { createErrorResponse, createSuccessResponse } from '../middlewares/errorHandler'
 
 export const productRoutes = (router: any) => {
   router.post('/products/recommend', async (req: any, res: any) => {
@@ -8,27 +10,11 @@ export const productRoutes = (router: any) => {
       const { categories, scene }: ProductRecommendRequest = req.body
 
       if (!categories || !Array.isArray(categories) || categories.length === 0) {
-        const response: ApiResponse<null> = {
-          success: false,
-          error: {
-            code: 'INVALID_INPUT',
-            message: '品类列表不能为空'
-          },
-          timestamp: new Date().toISOString()
-        }
-        return res.status(400).json(response)
+        return res.status(400).json(createErrorResponse('INVALID_INPUT', '品类列表不能为空'))
       }
 
       if (!scene) {
-        const response: ApiResponse<null> = {
-          success: false,
-          error: {
-            code: 'INVALID_INPUT',
-            message: '应用场景不能为空'
-          },
-          timestamp: new Date().toISOString()
-        }
-        return res.status(400).json(response)
+        return res.status(400).json(createErrorResponse('INVALID_INPUT', '应用场景不能为空'))
       }
 
       const products = await productService.getRecommendedProducts(
@@ -36,24 +22,10 @@ export const productRoutes = (router: any) => {
         scene as SceneType
       )
 
-      const response: ApiResponse<ProductRecommendResponse> = {
-        success: true,
-        data: { products },
-        timestamp: new Date().toISOString()
-      }
-
-      res.json(response)
+      res.json(createSuccessResponse<ProductRecommendResponse>({ products }))
     } catch (error: any) {
-      console.error('Product recommend error:', error)
-      const response: ApiResponse<null> = {
-        success: false,
-        error: {
-          code: 'INTERNAL_ERROR',
-          message: error.message || '获取产品推荐失败'
-        },
-        timestamp: new Date().toISOString()
-      }
-      res.status(500).json(response)
+      logger.error('产品推荐失败', { error: error.message, stack: error.stack })
+      res.status(500).json(createErrorResponse('INTERNAL_ERROR', error.message || '获取产品推荐失败'))
     }
   })
 
@@ -63,15 +35,7 @@ export const productRoutes = (router: any) => {
       const { scene } = req.query
 
       if (!category) {
-        const response: ApiResponse<null> = {
-          success: false,
-          error: {
-            code: 'INVALID_INPUT',
-            message: '品类不能为空'
-          },
-          timestamp: new Date().toISOString()
-        }
-        return res.status(400).json(response)
+        return res.status(400).json(createErrorResponse('INVALID_INPUT', '品类不能为空'))
       }
 
       const products = productService.getProductsByCategory(
@@ -79,24 +43,10 @@ export const productRoutes = (router: any) => {
         (scene as SceneType) || 'construction'
       )
 
-      const response: ApiResponse<{ products: typeof products }> = {
-        success: true,
-        data: { products },
-        timestamp: new Date().toISOString()
-      }
-
-      res.json(response)
+      res.json(createSuccessResponse<{ products: typeof products }>({ products }))
     } catch (error: any) {
-      console.error('Get products by category error:', error)
-      const response: ApiResponse<null> = {
-        success: false,
-        error: {
-          code: 'INTERNAL_ERROR',
-          message: error.message || '获取产品列表失败'
-        },
-        timestamp: new Date().toISOString()
-      }
-      res.status(500).json(response)
+      logger.error('按品类获取产品失败', { error: error.message, stack: error.stack })
+      res.status(500).json(createErrorResponse('INTERNAL_ERROR', error.message || '获取产品列表失败'))
     }
   })
 

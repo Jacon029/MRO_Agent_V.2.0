@@ -6,11 +6,10 @@
 import { logger } from '../utils/logger'
 import { DEEPSEEK_API_KEY, DEEPSEEK_API_URL } from '../config'
 import { loadPrompt } from '../prompts/loader'
+import { AGENT_MAX_LOOPS } from '../constants'
 
-/**
- * 最大循环次数（包含初次分析 + 最多 4 次工具调用来回）
- */
-const MAX_LOOP_COUNT = 5
+// AGENT_MAX_LOOPS 已提取到 constants/index.ts（单一真源，统一为 AGENT_MAX_LOOPS）
+// 原在此处定义（=5），与 agentService.ts 的 DEFAULT_MAX_LOOPS 重复
 
 /**
  * 单个工具最大连续失败次数
@@ -121,8 +120,13 @@ async function callDeepSeekAPI(
     requestBody.tool_choice = 'auto'
   }
 
-  console.log(`[aiService] [API] Request started - model: ${requestBody.model}, tools: ${tools?.length || 0}, messages: ${messages.length}`)
-  console.log(`[aiService] [API] Last message role: ${messages[messages.length - 1]?.role}, content length: ${messages[messages.length - 1]?.content?.length || 0}`)
+  logger.ai('API Request started', {
+    model: requestBody.model,
+    tools: tools?.length || 0,
+    messageCount: messages.length,
+    lastRole: messages[messages.length - 1]?.role,
+    lastContentLength: messages[messages.length - 1]?.content?.length || 0
+  })
 
   const response = await fetch(DEEPSEEK_API_URL, {
     method: 'POST',
@@ -300,9 +304,14 @@ export const aiService = {
   ): Promise<AIResponse> => {
     const totalStartTime = Date.now()
 
-    console.log('[aiService] [chatWithTools] ===== START =====')
-    console.log(`[aiService] [chatWithTools] Initial messages: ${messages.length}, tools: ${tools.map(t => t.function.name).join(', ')}`)
-    console.log(`[aiService] [chatWithTools] Max loop count: ${MAX_LOOP_COUNT}, max tool failure: ${MAX_TOOL_FAILURE_COUNT}`)
+    logger.ai('chatWithTools START', {
+      messageCount: messages.length,
+      tools: tools.map(t => t.function.name)
+    })
+    logger.ai('chatWithTools loop config', {
+      maxLoops: AGENT_MAX_LOOPS,
+      maxToolFailure: MAX_TOOL_FAILURE_COUNT
+    })
 
     const conversationMessages = [...messages]
 
@@ -315,10 +324,17 @@ export const aiService = {
       toolCallStats[tool.function.name] = { success: 0, failed: 0 }
     }
 
-    for (let loopCount = 0; loopCount < MAX_LOOP_COUNT; loopCount++) {
-      console.log(`\n[aiService] [Loop ${loopCount + 1}/${MAX_LOOP_COUNT}] ===== START =====`)
-      console.log(`[aiService] [Loop ${loopCount + 1}] Message count: ${conversationMessages.length}, disabled tools: ${Array.from(disabledTools).join(', ') || 'none'}`)
-      console.log(`[aiService] [Loop ${loopCount + 1}] Current stats: ${JSON.stringify(toolCallStats)}`)
+    for (let loopCount = 0; loopCount < AGENT_MAX_LOOPS; loopCount++) {
+      logger.ai(`Loop ${loopCount + 1} START`, {
+        loop: loopCount + 1,
+        maxLoops: AGENT_MAX_LOOPS,
+        messageCount: conversationMessages.length,
+        disabledTools: Array.from(disabledTools)
+      })
+      logger.ai(`Loop ${loopCount + 1} stats`, {
+        loop: loopCount + 1,
+        toolCallStats
+      })
 
       try {
         // 调用 API
@@ -329,7 +345,10 @@ export const aiService = {
 
         // 检查是否需要调用工具
         if (assistantMessage.tool_calls && assistantMessage.tool_calls.length > 0) {
-          console.log(`[aiService] [Loop ${loopCount + 1}] AI requested ${assistantMessage.tool_calls.length} tool call(s): ${assistantMessage.tool_calls.map(tc => tc.function.name).join(', ')}`)
+          logger.ai(`Loop ${loopCount + 1} AI requested tool calls`, {
+            loop: loopCount + 1,
+            toolCalls: assistantMessage.tool_calls.map(tc => tc.function.name)
+          })
 
           // 添加助手消息到对话
           // 注意：当 assistant 消息包含 tool_calls 时，DeepSeek 可能需要明确的 content
@@ -345,7 +364,7 @@ export const aiService = {
 
             // 检查工具是否被禁用
             if (disabledTools.has(toolName)) {
-              console.log(`[aiService] Tool ${toolName} is disabled, skipping`)
+              logger.ai(`Tool ${toolName} is disabled, skipping`, { toolName })
               // 添加一个空的工具结果消息
               conversationMessages.push({
                 role: 'tool',
@@ -361,7 +380,11 @@ export const aiService = {
             if (toolResult.success) {
               toolCallStats[toolName].success++
               toolFailureCount[toolName] = 0
-              console.log(`[aiService] [Loop ${loopCount + 1}] Tool ${toolName} succeeded, result length: ${JSON.stringify(toolResult.result).length} chars`)
+              logger.ai(`Loop ${loopCount + 1} Tool ${toolName} succeeded`, {
+                loop: loopCount + 1,
+                toolName,
+                resultLength: JSON.stringify(toolResult.result).length
+              })
               conversationMessages.push({
                 role: 'tool',
                 content: JSON.stringify(toolResult.result),
@@ -370,7 +393,12 @@ export const aiService = {
             } else {
               toolCallStats[toolName].failed++
               toolFailureCount[toolName] = (toolFailureCount[toolName] || 0) + 1
-              console.error(`[aiService] [Loop ${loopCount + 1}] Tool ${toolName} failed (count: ${toolFailureCount[toolName]}), error: ${toolResult.error}`)
+              logger.error(`Loop ${loopCount + 1} Tool ${toolName} failed`, {
+                loop: loopCount + 1,
+                toolName,
+                failureCount: toolFailureCount[toolName],
+                error: toolResult.error
+              })
 
               if (toolFailureCount[toolName] >= MAX_TOOL_FAILURE_COUNT) {
                 logger.warn('工具连续失败触发降级', { toolName, failureCount: toolFailureCount[toolName], loopCount })
@@ -389,10 +417,15 @@ export const aiService = {
               }
             }
           }
-          console.log(`[aiService] [Loop ${loopCount + 1}] Tool executions completed, updated stats: ${JSON.stringify(toolCallStats)}`)
+          logger.ai(`Loop ${loopCount + 1} Tool executions completed`, {
+            loop: loopCount + 1,
+            toolCallStats
+          })
         } else {
-          console.log(`[aiService] [Loop ${loopCount + 1}] AI finished with final response (no tool calls needed)`)
-          console.log(`[aiService] [Loop ${loopCount + 1}] Final response content length: ${assistantMessage.content?.length || 0}`)
+          logger.ai(`Loop ${loopCount + 1} AI finished with final response`, {
+            loop: loopCount + 1,
+            responseLength: assistantMessage.content?.length || 0
+          })
 
           if (assistantMessage.content) {
             conversationMessages.push({
@@ -414,22 +447,32 @@ export const aiService = {
             toolCallStats
           }
         }
-        console.log(`[aiService] [Loop ${loopCount + 1}] ===== END =====`)
+        logger.ai(`Loop ${loopCount + 1} END`, { loop: loopCount + 1 })
       } catch (error: any) {
-        console.error(`[aiService] [Loop ${loopCount + 1}] Exception caught: ${error.message}`, error)
+        logger.error(`Loop ${loopCount + 1} Exception caught`, {
+          loop: loopCount + 1,
+          error: error.message,
+          stack: error.stack
+        })
 
-        if (loopCount === MAX_LOOP_COUNT - 1) {
-          console.error(`[aiService] [chatWithTools] Last loop failed, throwing error`)
+        if (loopCount === AGENT_MAX_LOOPS - 1) {
+          logger.error('chatWithTools last loop failed, throwing error', {
+            loop: loopCount + 1,
+            error: error.message
+          })
           throw error
         }
-        console.warn(`[aiService] [Loop ${loopCount + 1}] Continuing to next loop after error`)
+        logger.warn(`Loop ${loopCount + 1} continuing to next loop after error`, {
+          loop: loopCount + 1,
+          error: error.message
+        })
       }
     }
 
     maxLoopExceeded = true
     const totalDuration = Date.now() - totalStartTime
     logger.warn('ReAct 循环达到最大次数限制', {
-      maxLoops: MAX_LOOP_COUNT,
+      maxLoops: AGENT_MAX_LOOPS,
       totalDuration,
       toolCallStats,
       disabledTools: Array.from(disabledTools)

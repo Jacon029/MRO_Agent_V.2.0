@@ -9,6 +9,8 @@
 
 import PDFDocument from 'pdfkit'
 import type { Proposal } from '../types/proposal'
+import { SCENE_LABELS } from '../constants'
+import { logger } from '../utils/logger'
 
 // ============================================
 // 类型
@@ -22,14 +24,8 @@ export interface PDFGenerationResult {
   mimeType: string
 }
 
-// ============================================
-// 场景中文映射
-// ============================================
-
-const SCENE_LABELS: Record<string, string> = {
-  construction: '建筑工地/重体力作业',
-  welding: '焊接/热加工作业'
-}
+// SCENE_LABELS 已提取到 constants/index.ts（单一真源）
+// 原在此处定义（Record<string, string> 类型不安全），现统一为 Record<SceneType, string>
 
 const CATEGORY_LABELS: Record<string, string> = {
   gloves: '防护手套',
@@ -331,7 +327,7 @@ export const pdfService = {
           mimeType: 'application/pdf'
         }
       } catch (error: any) {
-        console.warn('[PDFService] PDFKit 生成失败，降级为 HTML:', error.message)
+        logger.warn('PDFKit 生成失败，降级为 HTML', { error: error.message })
       }
     }
 
@@ -347,7 +343,7 @@ export const pdfService = {
           mimeType: 'text/html; charset=utf-8'
         }
       } catch (error: any) {
-        console.warn('[PDFService] HTML 生成失败，降级为 JSON:', error.message)
+        logger.warn('HTML 生成失败，降级为 JSON', { error: error.message })
       }
     }
 

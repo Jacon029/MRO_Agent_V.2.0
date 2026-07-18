@@ -37,11 +37,11 @@ import {
   getChatSession,
   upsertChatSession
 } from '../db/database'
+import { AGENT_MAX_LOOPS } from '../constants'
+import { logger } from '../utils/logger'
 
-/**
- * 默认最大循环次数
- */
-const DEFAULT_MAX_LOOPS = 5
+// AGENT_MAX_LOOPS 已提取到 constants/index.ts（单一真源，统一为 AGENT_MAX_LOOPS）
+// 原在此处定义（=5），与 aiService.ts 的 MAX_LOOP_COUNT 重复
 
 /**
  * System Prompt — 从外部文件加载（缓存避免重复 I/O）
@@ -92,7 +92,7 @@ function createToolCallRecord(
  * 尝试提取 JSON 格式的结果
  */
 function parseAIResponse(content: string): { reasoning?: string[]; finalResponse?: string } {
-  console.log('[agentService] [parseAIResponse] Content length:', content.length)
+  logger.ai('parseAIResponse Content length', { length: content.length })
 
   try {
     const jsonMatch = content.match(/```json\n?([\s\S]*?)\n?```/) || content.match(/\{[\s\S]*\}/)
@@ -105,7 +105,7 @@ function parseAIResponse(content: string): { reasoning?: string[]; finalResponse
     }
     return { finalResponse: content }
   } catch (error: any) {
-    console.warn('[agentService] [parseAIResponse] JSON parse failed:', error.message)
+    logger.warn('parseAIResponse JSON parse failed', { error: error.message })
     return { finalResponse: content }
   }
 }
@@ -200,7 +200,7 @@ export const agentService = {
     sessionId?: string
   ): Promise<AgentChatResponse> => {
     const startTime = Date.now()
-    const maxLoops = options?.maxLoops || DEFAULT_MAX_LOOPS
+    const maxLoops = options?.maxLoops || AGENT_MAX_LOOPS
     const includeReasoning = options?.includeReasoning || false
 
     // ---- 会话与 flowState 持久化 ----
@@ -221,11 +221,8 @@ export const agentService = {
     // 需求分析完成：用户已提供场景/品类上下文即视为已完成需求分析
     const requirementAnalysisComplete = !!(context?.scene || (context?.categories && context.categories.length > 0))
 
-    console.log('[agentService] [chatWithReAct] ===== START =====')
-    console.log('[agentService] [chatWithReAct] Session:', resolvedSessionId)
-    console.log('[agentService] [chatWithReAct] Message:', message)
-    console.log('[agentService] [chatWithReAct] Context:', JSON.stringify(context))
-    console.log('[agentService] [chatWithReAct] currentFlowState:', currentFlowState, ', requirementAnalysisComplete:', requirementAnalysisComplete)
+    logger.ai('chatWithReAct START', { sessionId: resolvedSessionId, message, context })
+    logger.ai('chatWithReAct state', { currentFlowState, requirementAnalysisComplete })
 
     const messages: Message[] = [
       { role: 'system', content: getReActSystemPrompt() }
@@ -282,14 +279,14 @@ export const agentService = {
         }
       )
     } catch (error: any) {
-      console.error('[agentService] AI call failed:', error.message)
+      logger.error('AI call failed', { error: error.message })
       errorOccurred = true
       errorMessage = `AI 调用失败: ${error.message}`
     }
 
     if (!errorOccurred) {
       if (aiResponse?.maxLoopExceeded) {
-        console.warn('[agentService] Max loop limit reached by AI')
+        logger.warn('Max loop limit reached by AI')
         finalResponse = aiResponse.content || '已达到最大分析次数，请稍后重试。'
       } else if (aiResponse?.content) {
         finalResponse = aiResponse.content
@@ -316,7 +313,7 @@ export const agentService = {
     }
 
     const totalDuration = Date.now() - startTime
-    console.log(`[agentService] [chatWithReAct] ===== END ===== Total duration: ${totalDuration}ms, finalFlowState: ${finalFlowState}`)
+    logger.ai('chatWithReAct END', { totalDuration, finalFlowState })
 
     if (errorOccurred) {
       return {

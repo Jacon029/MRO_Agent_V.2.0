@@ -1,7 +1,7 @@
-import type { ApiResponse, ApiError } from '../types/api'
 import { logger } from '../utils/logger'
 import { classifyInput, getRejectionResponse } from '../utils/validators'
 import { agentService } from '../services/agentService'
+import { createErrorResponse, createSuccessResponse } from '../middlewares/errorHandler'
 
 // ==================== Agent 类型定义 ====================
 
@@ -59,15 +59,7 @@ export const agentRoutes = (router: any) => {
       // 参数校验
       if (!message || !message.trim()) {
         logger.access('Agent Chat 请求 - 消息为空', { ip: clientIp, duration: Date.now() - startTime })
-        const response: ApiResponse<null> = {
-          success: false,
-          error: {
-            code: 'INVALID_REQUEST',
-            message: 'message 不能为空'
-          } as ApiError,
-          timestamp: new Date().toISOString()
-        }
-        return res.status(400).json(response)
+        return res.status(400).json(createErrorResponse('INVALID_REQUEST', 'message 不能为空'))
       }
 
       // 输入风控 — 分类 + 黑名单
@@ -80,15 +72,10 @@ export const agentRoutes = (router: any) => {
           input: message.substring(0, 100),
           duration: Date.now() - startTime
         })
-        const response: ApiResponse<null> = {
-          success: false,
-          error: {
-            code: validation.category === 'classified' ? 'CLASSIFIED' : 'INVALID_REQUEST',
-            message: getRejectionResponse(validation)
-          } as ApiError,
-          timestamp: new Date().toISOString()
-        }
-        return res.status(400).json(response)
+        return res.status(400).json(createErrorResponse(
+          validation.category === 'classified' ? 'CLASSIFIED' : 'INVALID_REQUEST',
+          getRejectionResponse(validation)
+        ))
       }
 
       // maxLoops 校验：默认 10，最大 20
@@ -114,30 +101,22 @@ export const agentRoutes = (router: any) => {
         duration
       })
 
-      const response: ApiResponse<AgentChatResponse> = {
-        success: result.success,
-        data: result.success ? {
-          response: result.data?.response || '',
-          toolCalls: result.data?.toolCalls || [],
-          sessionId: result.data?.sessionId || sessionId || generateSessionId()
-        } : undefined,
-        error: result.success ? undefined : result.error,
-        timestamp: new Date().toISOString()
-      }
+      const response = result.success
+        ? createSuccessResponse<AgentChatResponse>({
+            response: result.data?.response || '',
+            toolCalls: result.data?.toolCalls || [],
+            sessionId: result.data?.sessionId || sessionId || generateSessionId()
+          })
+        : createErrorResponse(
+            result.error?.code || 'AGENT_ERROR',
+            result.error?.message || '处理失败'
+          )
 
       res.status(result.success ? 200 : 500).json(response)
     } catch (error: any) {
       const duration = Date.now() - startTime
       logger.error('Agent Chat 处理异常', { error: error.message, stack: error.stack, ip: clientIp, duration })
-      const response: ApiResponse<null> = {
-        success: false,
-        error: {
-          code: 'INTERNAL_ERROR',
-          message: error.message || '处理失败'
-        } as ApiError,
-        timestamp: new Date().toISOString()
-      }
-      res.status(500).json(response)
+      res.status(500).json(createErrorResponse('INTERNAL_ERROR', error.message || '处理失败'))
     }
   })
 

@@ -4,6 +4,7 @@
  */
 
 import path from 'path'
+import { logger } from './utils/logger'
 
 // ============================================
 // 从 process.env 读取所有配置
@@ -56,15 +57,17 @@ export function validateConfig(): void {
   }
 
   if (missing.length > 0) {
-    console.error('[Config] 配置校验失败，缺失以下必需配置：')
-    for (const m of missing) {
-      console.error(`  - ${m}`)
-    }
-    console.error('[Config] 提示：复制 .env.example 为 .env 并填入真实值')
+    logger.error('配置校验失败，缺失必需配置', { missing, hint: '复制 .env.example 为 .env 并填入真实值' })
     process.exit(1)
   }
 
-  console.log('[Config] 配置校验通过')
-  console.log(`[Config] PORT=${PORT}, DEEPSEEK_API_URL=${DEEPSEEK_API_URL}, DB_PATH=${DB_PATH}, LOG_LEVEL=${LOG_LEVEL}`)
-  console.log(`[Config] COMPLIANCE_CONFIDENCE_THRESHOLD=${COMPLIANCE_CONFIDENCE_THRESHOLD}, WEB_SEARCH_CACHE_TTL=${WEB_SEARCH_CACHE_TTL}, COMPLIANCE_LOG_ENABLED=${COMPLIANCE_LOG_ENABLED}`)
+  logger.access('配置校验通过', {
+    PORT,
+    DEEPSEEK_API_URL,
+    DB_PATH,
+    LOG_LEVEL,
+    COMPLIANCE_CONFIDENCE_THRESHOLD,
+    WEB_SEARCH_CACHE_TTL,
+    COMPLIANCE_LOG_ENABLED
+  })
 }

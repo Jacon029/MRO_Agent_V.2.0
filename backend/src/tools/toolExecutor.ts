@@ -29,19 +29,19 @@ const MAX_LIMIT = 20
  * 参数校验：验证 category 是否有效
  */
 function validateCategory(category?: string): { valid: boolean; error?: string; normalized?: ProductCategory } {
-  console.log('[toolExecutor] [validateCategory] Input:', category)
+  logger.tool('validateCategory Input', { category })
   if (category === undefined || category === null || category === '') {
-    console.log('[toolExecutor] [validateCategory] Category is empty, allowing all')
+    logger.tool('validateCategory Category is empty, allowing all')
     return { valid: true, normalized: undefined }
   }
 
   if (!VALID_CATEGORIES.includes(category as ProductCategory)) {
     const error = `category 参数无效，有效值: ${VALID_CATEGORIES.join(', ')}`
-    console.error('[toolExecutor] [validateCategory] Invalid category:', category, '- error:', error)
+    logger.error('validateCategory Invalid category', { category, error })
     return { valid: false, error }
   }
 
-  console.log('[toolExecutor] [validateCategory] Valid category:', category)
+  logger.tool('validateCategory Valid category', { category })
   return { valid: true, normalized: category as ProductCategory }
 }
 
@@ -49,19 +49,19 @@ function validateCategory(category?: string): { valid: boolean; error?: string; 
  * 参数校验：验证 scene 是否有效
  */
 function validateScene(scene?: string): { valid: boolean; error?: string; normalized?: SceneType } {
-  console.log('[toolExecutor] [validateScene] Input:', scene)
+  logger.tool('validateScene Input', { scene })
   if (scene === undefined || scene === null || scene === '') {
-    console.log('[toolExecutor] [validateScene] Scene is empty, allowing all')
+    logger.tool('validateScene Scene is empty, allowing all')
     return { valid: true, normalized: undefined }
   }
 
   if (scene !== 'construction' && scene !== 'welding') {
     const error = `scene 参数无效，有效值: construction, welding`
-    console.error('[toolExecutor] [validateScene] Invalid scene:', scene, '- error:', error)
+    logger.error('validateScene Invalid scene', { scene, error })
     return { valid: false, error }
   }
 
-  console.log('[toolExecutor] [validateScene] Valid scene:', scene)
+  logger.tool('validateScene Valid scene', { scene })
   return { valid: true, normalized: scene as SceneType }
 }
 
@@ -73,7 +73,7 @@ function applyLimit<T>(items: T[], limit?: number): T[] {
     Math.max(1, limit ?? DEFAULT_LIMIT),
     MAX_LIMIT
   )
-  console.log('[toolExecutor] [applyLimit] Requested:', limit, '-> Effective:', effectiveLimit, '(default:', DEFAULT_LIMIT, ', max:', MAX_LIMIT, ')')
+  logger.tool('applyLimit', { requested: limit, effective: effectiveLimit, default: DEFAULT_LIMIT, max: MAX_LIMIT })
   return items.slice(0, effectiveLimit)
 }
 
@@ -84,13 +84,12 @@ function applyLimit<T>(items: T[], limit?: number): T[] {
  */
 export async function searchProducts(params: SearchProductsParams): Promise<ToolCallResult> {
   const startTime = Date.now()
-  console.log('[toolExecutor] [searchProducts] ===== START =====')
-  console.log('[toolExecutor] [searchProducts] Input params:', JSON.stringify(params))
+  logger.tool('searchProducts START', { params })
 
   try {
     const categoryValidation = validateCategory(params.category)
     if (!categoryValidation.valid) {
-      console.error('[toolExecutor] [searchProducts] Category validation FAILED:', categoryValidation.error)
+      logger.error('searchProducts Category validation FAILED', { error: categoryValidation.error })
       return {
         toolName: 'search_products',
         success: false,
@@ -100,7 +99,7 @@ export async function searchProducts(params: SearchProductsParams): Promise<Tool
 
     const sceneValidation = validateScene(params.scene)
     if (!sceneValidation.valid) {
-      console.error('[toolExecutor] [searchProducts] Scene validation FAILED:', sceneValidation.error)
+      logger.error('searchProducts Scene validation FAILED', { error: sceneValidation.error })
       return {
         toolName: 'search_products',
         success: false,
@@ -108,42 +107,42 @@ export async function searchProducts(params: SearchProductsParams): Promise<Tool
       }
     }
 
-    console.log('[toolExecutor] [searchProducts] Validation passed - category:', categoryValidation.normalized, ', scene:', sceneValidation.normalized)
+    logger.tool('searchProducts Validation passed', { category: categoryValidation.normalized, scene: sceneValidation.normalized })
 
     let filteredProducts = [...getAllProducts()]
-    console.log('[toolExecutor] [searchProducts] Initial product count:', filteredProducts.length)
+    logger.tool('searchProducts Initial product count', { count: filteredProducts.length })
 
     if (categoryValidation.normalized) {
       filteredProducts = filteredProducts.filter(p => p.category === categoryValidation.normalized)
-      console.log('[toolExecutor] [searchProducts] After category filter:', filteredProducts.length)
+      logger.tool('searchProducts After category filter', { count: filteredProducts.length })
     }
 
     if (sceneValidation.normalized) {
       const sceneKeywords = sceneValidation.normalized === 'construction'
         ? ['建筑工地', '一般作业']
         : ['焊接', '热加工']
-      console.log('[toolExecutor] [searchProducts] Scene keywords:', sceneKeywords)
+      logger.tool('searchProducts Scene keywords', { sceneKeywords })
 
       filteredProducts = filteredProducts.filter(p =>
         p.applicableScenes?.some(scene =>
           sceneKeywords.some(keyword => scene.includes(keyword))
         )
       )
-      console.log('[toolExecutor] [searchProducts] After scene filter:', filteredProducts.length)
+      logger.tool('searchProducts After scene filter', { count: filteredProducts.length })
     }
 
     if (params.keyword) {
       const keyword = params.keyword.toLowerCase()
-      console.log('[toolExecutor] [searchProducts] Keyword filter:', keyword)
+      logger.tool('searchProducts Keyword filter', { keyword })
       filteredProducts = filteredProducts.filter(p =>
         p.name.toLowerCase().includes(keyword) ||
         p.brand?.toLowerCase().includes(keyword) ||
         p.description?.toLowerCase().includes(keyword)
       )
-      console.log('[toolExecutor] [searchProducts] After keyword filter:', filteredProducts.length)
+      logger.tool('searchProducts After keyword filter', { count: filteredProducts.length })
     }
 
-    console.log('[toolExecutor] [searchProducts] Sorting by certifications and supplier rating')
+    logger.tool('searchProducts Sorting by certifications and supplier rating')
     filteredProducts.sort((a, b) => {
       if (a.certifications.length !== b.certifications.length) {
         return b.certifications.length - a.certifications.length
@@ -155,7 +154,7 @@ export async function searchProducts(params: SearchProductsParams): Promise<Tool
     })
 
     const result = applyLimit(filteredProducts, params.limit ?? DEFAULT_LIMIT)
-    console.log('[toolExecutor] [searchProducts] Paged result count:', result.length, '(total available:', filteredProducts.length, ')')
+    logger.tool('searchProducts Paged result', { count: result.length, totalAvailable: filteredProducts.length })
 
     const formattedResult = result.map(p => ({
       id: p.id,
@@ -175,7 +174,7 @@ export async function searchProducts(params: SearchProductsParams): Promise<Tool
     }))
 
     const duration = Date.now() - startTime
-    console.log('[toolExecutor] [searchProducts] ===== END (success) ===== Duration:', duration, 'ms')
+    logger.tool('searchProducts END (success)', { duration })
 
     return {
       toolName: 'search_products',
@@ -188,8 +187,7 @@ export async function searchProducts(params: SearchProductsParams): Promise<Tool
     }
   } catch (error: any) {
     const duration = Date.now() - startTime
-    console.error('[toolExecutor] [searchProducts] ===== END (error) ===== Duration:', duration, 'ms')
-    console.error('[toolExecutor] [searchProducts] Exception:', error.message, error)
+    logger.error('searchProducts END (error)', { duration, error: error.message, stack: error.stack })
     return {
       toolName: 'search_products',
       success: false,
@@ -205,13 +203,12 @@ export async function searchProducts(params: SearchProductsParams): Promise<Tool
  */
 export async function searchSuppliers(params: SearchSuppliersParams): Promise<ToolCallResult> {
   const startTime = Date.now()
-  console.log('[toolExecutor] [searchSuppliers] ===== START =====')
-  console.log('[toolExecutor] [searchSuppliers] Input params:', JSON.stringify(params))
+  logger.tool('searchSuppliers START', { params })
 
   try {
     const categoryValidation = validateCategory(params.category)
     if (!categoryValidation.valid) {
-      console.error('[toolExecutor] [searchSuppliers] Category validation FAILED:', categoryValidation.error)
+      logger.error('searchSuppliers Category validation FAILED', { error: categoryValidation.error })
       return {
         toolName: 'search_suppliers',
         success: false,
@@ -219,32 +216,32 @@ export async function searchSuppliers(params: SearchSuppliersParams): Promise<To
       }
     }
 
-    console.log('[toolExecutor] [searchSuppliers] Validation passed - category:', categoryValidation.normalized)
+    logger.tool('searchSuppliers Validation passed', { category: categoryValidation.normalized })
 
     let filteredSuppliers = [...getAllSuppliers()]
-    console.log('[toolExecutor] [searchSuppliers] Initial supplier count:', filteredSuppliers.length)
+    logger.tool('searchSuppliers Initial supplier count', { count: filteredSuppliers.length })
 
     if (categoryValidation.normalized) {
       filteredSuppliers = filteredSuppliers.filter(s =>
         s.mainCategories.includes(categoryValidation.normalized!)
       )
-      console.log('[toolExecutor] [searchSuppliers] After category filter:', filteredSuppliers.length)
+      logger.tool('searchSuppliers After category filter', { count: filteredSuppliers.length })
     }
 
     if (params.name) {
       const nameKeyword = params.name.toLowerCase()
-      console.log('[toolExecutor] [searchSuppliers] Name keyword filter:', nameKeyword)
+      logger.tool('searchSuppliers Name keyword filter', { nameKeyword })
       filteredSuppliers = filteredSuppliers.filter(s =>
         s.name.toLowerCase().includes(nameKeyword)
       )
-      console.log('[toolExecutor] [searchSuppliers] After name filter:', filteredSuppliers.length)
+      logger.tool('searchSuppliers After name filter', { count: filteredSuppliers.length })
     }
 
-    console.log('[toolExecutor] [searchSuppliers] Sorting by rating (descending)')
+    logger.tool('searchSuppliers Sorting by rating (descending)')
     filteredSuppliers.sort((a, b) => b.rating - a.rating)
 
     const result = applyLimit(filteredSuppliers, params.limit ?? DEFAULT_LIMIT)
-    console.log('[toolExecutor] [searchSuppliers] Paged result count:', result.length, '(total available:', filteredSuppliers.length, ')')
+    logger.tool('searchSuppliers Paged result', { count: result.length, totalAvailable: filteredSuppliers.length })
 
     const formattedResult = result.map((s: Supplier) => ({
       id: s.id,
@@ -256,7 +253,7 @@ export async function searchSuppliers(params: SearchSuppliersParams): Promise<To
     }))
 
     const duration = Date.now() - startTime
-    console.log('[toolExecutor] [searchSuppliers] ===== END (success) ===== Duration:', duration, 'ms')
+    logger.tool('searchSuppliers END (success)', { duration })
 
     return {
       toolName: 'search_suppliers',
@@ -269,8 +266,7 @@ export async function searchSuppliers(params: SearchSuppliersParams): Promise<To
     }
   } catch (error: any) {
     const duration = Date.now() - startTime
-    console.error('[toolExecutor] [searchSuppliers] ===== END (error) ===== Duration:', duration, 'ms')
-    console.error('[toolExecutor] [searchSuppliers] Exception:', error.message, error)
+    logger.error('searchSuppliers END (error)', { duration, error: error.message, stack: error.stack })
     return {
       toolName: 'search_suppliers',
       success: false,
@@ -287,8 +283,7 @@ async function checkCompliance(params: {
   scene: SceneType
 }): Promise<ToolCallResult> {
   const startTime = Date.now()
-  console.log('[toolExecutor] [checkCompliance] ===== START =====')
-  console.log('[toolExecutor] [checkCompliance] Input:', JSON.stringify(params))
+  logger.tool('checkCompliance START', { params })
 
   try {
     // 按 productId 解析完整 Product 对象（checkProducts 需要完整产品字段）
@@ -299,7 +294,7 @@ async function checkCompliance(params: {
     const results = await complianceService.checkProducts(fullProducts, params.scene)
 
     const duration = Date.now() - startTime
-    console.log('[toolExecutor] [checkCompliance] ===== END (success) ===== Duration:', duration, 'ms')
+    logger.tool('checkCompliance END (success)', { duration })
 
     return {
       toolName: 'check_compliance',
@@ -308,8 +303,7 @@ async function checkCompliance(params: {
     }
   } catch (error: any) {
     const duration = Date.now() - startTime
-    console.error('[toolExecutor] [checkCompliance] ===== END (error) ===== Duration:', duration, 'ms')
-    console.error('[toolExecutor] [checkCompliance] Exception:', error.message)
+    logger.error('checkCompliance END (error)', { duration, error: error.message })
     return {
       toolName: 'check_compliance',
       success: false,
@@ -326,14 +320,13 @@ async function recommendProducts(params: {
   scene: SceneType
 }): Promise<ToolCallResult> {
   const startTime = Date.now()
-  console.log('[toolExecutor] [recommendProducts] ===== START =====')
-  console.log('[toolExecutor] [recommendProducts] Input:', JSON.stringify(params))
+  logger.tool('recommendProducts START', { params })
 
   try {
     const recommendations = await productService.getRecommendedProducts(params.categories, params.scene)
 
     const duration = Date.now() - startTime
-    console.log('[toolExecutor] [recommendProducts] ===== END (success) ===== Duration:', duration, 'ms')
+    logger.tool('recommendProducts END (success)', { duration })
 
     return {
       toolName: 'recommend_products',
@@ -355,8 +348,7 @@ async function recommendProducts(params: {
     }
   } catch (error: any) {
     const duration = Date.now() - startTime
-    console.error('[toolExecutor] [recommendProducts] ===== END (error) ===== Duration:', duration, 'ms')
-    console.error('[toolExecutor] [recommendProducts] Exception:', error.message)
+    logger.error('recommendProducts END (error)', { duration, error: error.message })
     return {
       toolName: 'recommend_products',
       success: false,
@@ -370,14 +362,13 @@ async function recommendProducts(params: {
  */
 async function searchWebProducts(params: SearchWebProductsParams): Promise<ToolCallResult> {
   const startTime = Date.now()
-  console.log('[toolExecutor] [searchWebProducts] ===== START =====')
-  console.log('[toolExecutor] [searchWebProducts] Input:', JSON.stringify(params))
+  logger.tool('searchWebProducts START', { params })
 
   try {
     const result = await webSearchService.search(params.keyword, params.context)
     const limited = result.products.slice(0, params.limit ?? 10)
     const duration = Date.now() - startTime
-    console.log('[toolExecutor] [searchWebProducts] ===== END (success) ===== Duration:', duration, 'ms, cacheHit:', result.cacheHit)
+    logger.tool('searchWebProducts END (success)', { duration, cacheHit: result.cacheHit })
 
     return {
       toolName: 'search_web_products',
@@ -391,8 +382,7 @@ async function searchWebProducts(params: SearchWebProductsParams): Promise<ToolC
     }
   } catch (error: any) {
     const duration = Date.now() - startTime
-    console.error('[toolExecutor] [searchWebProducts] ===== END (error) ===== Duration:', duration, 'ms')
-    console.error('[toolExecutor] [searchWebProducts] Exception:', error.message)
+    logger.error('searchWebProducts END (error)', { duration, error: error.message })
     return {
       toolName: 'search_web_products',
       success: false,
@@ -409,8 +399,7 @@ async function searchWebProducts(params: SearchWebProductsParams): Promise<ToolC
  */
 async function screenSuppliers(params: ScreenSuppliersParams): Promise<ToolCallResult> {
   const startTime = Date.now()
-  console.log('[toolExecutor] [screenSuppliers] ===== START =====')
-  console.log('[toolExecutor] [screenSuppliers] Input:', JSON.stringify(params))
+  logger.tool('screenSuppliers START', { params })
 
   try {
     const recommendations = await productService.getRecommendedProducts(params.categories, params.scene)
@@ -453,7 +442,7 @@ async function screenSuppliers(params: ScreenSuppliersParams): Promise<ToolCallR
     const limited = ranked.slice(0, params.limit ?? 10)
 
     const duration = Date.now() - startTime
-    console.log('[toolExecutor] [screenSuppliers] ===== END (success) ===== Duration:', duration, 'ms, candidates:', limited.length)
+    logger.tool('screenSuppliers END (success)', { duration, candidates: limited.length })
 
     return {
       toolName: 'screen_suppliers',
@@ -466,8 +455,7 @@ async function screenSuppliers(params: ScreenSuppliersParams): Promise<ToolCallR
     }
   } catch (error: any) {
     const duration = Date.now() - startTime
-    console.error('[toolExecutor] [screenSuppliers] ===== END (error) ===== Duration:', duration, 'ms')
-    console.error('[toolExecutor] [screenSuppliers] Exception:', error.message)
+    logger.error('screenSuppliers END (error)', { duration, error: error.message })
     return {
       toolName: 'screen_suppliers',
       success: false,

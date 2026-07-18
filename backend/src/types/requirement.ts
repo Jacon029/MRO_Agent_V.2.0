@@ -17,5 +17,13 @@ export interface ParsedRequirement {
   scene: SceneType
   products: RequirementProduct[]
   budget?: number
+  /**
+   * 需求来源标识（P1 修复，mvp-assessment.md 3.1 节）：
+   * - 'ai'       AI 分析成功
+   * - 'fallback' AI 失败降级到关键词匹配
+   *
+   * 前端和审计层可据此显示降级提示，避免 AI 静默降级误导用户。
+   */
+  source: 'ai' | 'fallback'
   createdAt: string
 }

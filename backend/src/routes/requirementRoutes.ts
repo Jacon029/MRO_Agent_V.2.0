@@ -1,8 +1,9 @@
-import type { ApiResponse, AnalyzeRequirementRequest, AnalyzeRequirementResponse } from '../types/api'
+import type { AnalyzeRequirementRequest, AnalyzeRequirementResponse } from '../types/api'
 import type { ParsedRequirement } from '../types/requirement'
 import { requirementService, NonMROError } from '../services/requirementService'
 import { logger } from '../utils/logger'
 import { classifyInput, getRejectionResponse } from '../utils/validators'
+import { createErrorResponse, createSuccessResponse } from '../middlewares/errorHandler'
 
 export const requirementRoutes = (router: any) => {
   router.post('/requirement/analyze', async (req: any, res: any) => {
@@ -13,15 +14,7 @@ export const requirementRoutes = (router: any) => {
 
       if (!rawInput || !rawInput.trim()) {
         logger.access('需求分析请求 - 输入为空', { ip: clientIp, duration: Date.now() - startTime })
-        const response: ApiResponse<null> = {
-          success: false,
-          error: {
-            code: 'INVALID_INPUT',
-            message: '需求描述不能为空'
-          },
-          timestamp: new Date().toISOString()
-        }
-        return res.status(400).json(response)
+        return res.status(400).json(createErrorResponse('INVALID_INPUT', '需求描述不能为空'))
       }
 
       // 输入风控 — 分类 + 黑名单
@@ -34,15 +27,10 @@ export const requirementRoutes = (router: any) => {
           input: rawInput.substring(0, 100),
           duration: Date.now() - startTime
         })
-        const response: ApiResponse<null> = {
-          success: false,
-          error: {
-            code: validation.category === 'classified' ? 'CLASSIFIED' : 'INVALID_INPUT',
-            message: getRejectionResponse(validation)
-          },
-          timestamp: new Date().toISOString()
-        }
-        return res.status(400).json(response)
+        return res.status(400).json(createErrorResponse(
+          validation.category === 'classified' ? 'CLASSIFIED' : 'INVALID_INPUT',
+          getRejectionResponse(validation)
+        ))
       }
 
       const requirement: ParsedRequirement = await requirementService.analyze(rawInput)
@@ -56,13 +44,7 @@ export const requirementRoutes = (router: any) => {
         duration
       })
 
-      const response: ApiResponse<AnalyzeRequirementResponse> = {
-        success: true,
-        data: { requirement },
-        timestamp: new Date().toISOString()
-      }
-
-      res.json(response)
+      res.json(createSuccessResponse<AnalyzeRequirementResponse>({ requirement }))
     } catch (error: any) {
       // 非 MRO 输入 — 返回特定错误码供前端展示
       if (error instanceof NonMROError) {
@@ -72,15 +54,7 @@ export const requirementRoutes = (router: any) => {
           input: req.body?.rawInput?.substring(0, 200),
           duration
         })
-        const response: ApiResponse<null> = {
-          success: false,
-          error: {
-            code: 'NON_MRO',
-            message: error.message
-          },
-          timestamp: new Date().toISOString()
-        }
-        return res.status(400).json(response)
+        return res.status(400).json(createErrorResponse('NON_MRO', error.message))
       }
 
       const duration = Date.now() - startTime
@@ -91,15 +65,7 @@ export const requirementRoutes = (router: any) => {
         ip: clientIp,
         duration
       })
-      const response: ApiResponse<null> = {
-        success: false,
-        error: {
-          code: 'INTERNAL_ERROR',
-          message: error.message || '分析失败'
-        },
-        timestamp: new Date().toISOString()
-      }
-      res.status(500).json(response)
+      res.status(500).json(createErrorResponse('INTERNAL_ERROR', error.message || '分析失败'))
     }
   })
 

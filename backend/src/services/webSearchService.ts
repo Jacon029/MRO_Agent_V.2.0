@@ -13,6 +13,7 @@
 import { DEEPSEEK_API_KEY, DEEPSEEK_API_URL, WEB_SEARCH_CACHE_TTL } from '../config'
 import { loadPrompt } from '../prompts/loader'
 import { getWebSearchCache, insertWebSearchCache } from '../db/database'
+import { logger } from '../utils/logger'
 
 // ============================================
 // 配置
@@ -116,12 +117,12 @@ function isValidProductUrl(url: string): boolean {
 
 async function searchViaBocha(keyword: string): Promise<string | null> {
   if (!BOCHA_API_KEY) {
-    console.log('[WebSearch] Bocha API Key 未配置，跳过')
+    logger.tool('Bocha API Key 未配置，跳过')
     return null
   }
 
   try {
-    console.log('[WebSearch] 尝试 Bocha 搜索:', keyword)
+    logger.tool('尝试 Bocha 搜索', { keyword })
     const response = await fetch('https://api.bochaai.com/v1/web-search', {
       method: 'POST',
       headers: {
@@ -136,16 +137,16 @@ async function searchViaBocha(keyword: string): Promise<string | null> {
     })
 
     if (!response.ok) {
-      console.warn('[WebSearch] Bocha 搜索失败:', response.status)
+      logger.warn('Bocha 搜索失败', { status: response.status })
       return null
     }
 
     const data = await response.json()
     const results = data?.data?.webPages?.value || data?.results || []
-    console.log(`[WebSearch] Bocha 返回 ${results.length} 条结果`)
+    logger.tool('Bocha 返回结果', { count: results.length })
     return JSON.stringify(results)
   } catch (error: any) {
-    console.warn('[WebSearch] Bocha 搜索异常:', error.message)
+    logger.warn('Bocha 搜索异常', { error: error.message })
     return null
   }
 }
@@ -156,12 +157,12 @@ async function searchViaBocha(keyword: string): Promise<string | null> {
 
 async function searchViaTavily(keyword: string): Promise<string | null> {
   if (!TAVILY_API_KEY) {
-    console.log('[WebSearch] Tavily API Key 未配置，跳过')
+    logger.tool('Tavily API Key 未配置，跳过')
     return null
   }
 
   try {
-    console.log('[WebSearch] 尝试 Tavily 搜索:', keyword)
+    logger.tool('尝试 Tavily 搜索', { keyword })
     const response = await fetch('https://api.tavily.com/search', {
       method: 'POST',
       headers: {
@@ -177,16 +178,16 @@ async function searchViaTavily(keyword: string): Promise<string | null> {
     })
 
     if (!response.ok) {
-      console.warn('[WebSearch] Tavily 搜索失败:', response.status)
+      logger.warn('Tavily 搜索失败', { status: response.status })
       return null
     }
 
     const data = await response.json()
     const results = data?.results || []
-    console.log(`[WebSearch] Tavily 返回 ${results.length} 条结果`)
+    logger.tool('Tavily 返回结果', { count: results.length })
     return JSON.stringify(results)
   } catch (error: any) {
-    console.warn('[WebSearch] Tavily 搜索异常:', error.message)
+    logger.warn('Tavily 搜索异常', { error: error.message })
     return null
   }
 }
@@ -199,7 +200,7 @@ async function fallbackViaLLM(
   keyword: string,
   context: string
 ): Promise<WebSearchProduct[]> {
-  console.log('[WebSearch] 使用 LLM 兜底搜索:', keyword)
+  logger.tool('使用 LLM 兜底搜索', { keyword })
 
   const extractionPrompt = loadPrompt('web-search-extraction', {
     context,
@@ -221,7 +222,7 @@ async function fallbackViaLLM(
     })
 
     if (!response.ok) {
-      console.warn('[WebSearch] LLM 兜底搜索失败:', response.status)
+      logger.warn('LLM 兜底搜索失败', { status: response.status })
       return []
     }
 
@@ -229,7 +230,7 @@ async function fallbackViaLLM(
     const content = data?.choices?.[0]?.message?.content || ''
     const jsonMatch = content.match(/\[[\s\S]*\]/)
     if (!jsonMatch) {
-      console.warn('[WebSearch] LLM 返回格式无法解析')
+      logger.warn('LLM 返回格式无法解析')
       return []
     }
 
@@ -248,7 +249,7 @@ async function fallbackViaLLM(
       source: 'llm' as const
     }))
   } catch (error: any) {
-    console.error('[WebSearch] LLM 兜底搜索异常:', error.message)
+    logger.error('LLM 兜底搜索异常', { error: error.message })
     return []
   }
 }
@@ -302,7 +303,7 @@ async function extractProductsViaLLM(
       source: 'bocha' as const  // 会在外层根据实际来源覆盖
     }))
   } catch (error: any) {
-    console.error('[WebSearch] LLM 提取失败:', error.message)
+    logger.error('LLM 提取失败', { error: error.message })
     return []
   }
 }
@@ -315,19 +316,19 @@ function validateResults(products: WebSearchProduct[]): WebSearchProduct[] {
   return products.filter(p => {
     // 必须有产品名称
     if (!p.productName || p.productName.trim().length === 0) {
-      console.warn('[WebSearch] 过滤: 产品名称为空')
+      logger.warn('过滤: 产品名称为空')
       return false
     }
 
     // 产品名称不能是纯数字 / 过短
     if (p.productName.trim().length < 2) {
-      console.warn('[WebSearch] 过滤: 产品名称过短:', p.productName)
+      logger.warn('过滤: 产品名称过短', { productName: p.productName })
       return false
     }
 
     // 如果有 URL，必须通过 URL 过滤
     if (p.url && !isValidProductUrl(p.url)) {
-      console.warn('[WebSearch] 过滤: URL 不合法:', p.url)
+      logger.warn('过滤: URL 不合法', { url: p.url })
       return false
     }
 
@@ -335,7 +336,7 @@ function validateResults(products: WebSearchProduct[]): WebSearchProduct[] {
     if (p.source === 'llm') {
       const genericPhrases = ['多种规格可选', '价格面议', '请咨询客服', '根据需求定制']
       if (genericPhrases.some(g => p.productName.includes(g)) && !p.priceRange) {
-        console.warn('[WebSearch] 过滤: LLM 生成过于通用:', p.productName)
+        logger.warn('过滤: LLM 生成过于通用', { productName: p.productName })
         // 不直接过滤，保留但标注
       }
     }
@@ -367,11 +368,11 @@ export const webSearchService = {
     // ---- 命中缓存（TTL 内）：直接返回，避免重复请求外部 API / LLM ----
     const cached = getWebSearchCache(keyword)
     if (cached) {
-      console.log(`[WebSearch] 命中 web_search_cache: "${keyword}"（不重复请求）`)
+      logger.tool('命中 web_search_cache', { keyword })
       return { ...cached, cacheHit: true }
     }
 
-    console.log(`[WebSearch] 开始搜索: "${keyword}" → 增强后: "${enhanced}"`)
+    logger.tool('开始搜索', { keyword, enhanced })
     let rawResults: string | null = null
     let source: 'bocha' | 'tavily' | 'llm' = 'llm'
 
@@ -393,7 +394,7 @@ export const webSearchService = {
 
     // Tier 3: LLM 兜底
     if (!rawResults) {
-      console.log('[WebSearch] 所有外部搜索 API 均不可用，使用 LLM 兜底')
+      logger.tool('所有外部搜索 API 均不可用，使用 LLM 兜底')
       const products = await fallbackViaLLM(keyword, searchContext)
       const validated = validateResults(products)
       result = {
@@ -419,11 +420,16 @@ export const webSearchService = {
     try {
       insertWebSearchCache(keyword, JSON.stringify(result), WEB_SEARCH_CACHE_TTL)
     } catch (error: any) {
-      console.warn('[WebSearch] 写入 web_search_cache 失败:', error.message)
+      logger.warn('写入 web_search_cache 失败', { error: error.message })
     }
 
     const duration = Date.now() - startTime
-    console.log(`[WebSearch] 搜索完成: ${result.products.length} 条, 来源: ${result.source}, 耗时 ${duration}ms, cacheHit=false`)
+    logger.tool('搜索完成', {
+      count: result.products.length,
+      source: result.source,
+      duration,
+      cacheHit: false
+    })
     return { ...result, cacheHit: false }
   },
 

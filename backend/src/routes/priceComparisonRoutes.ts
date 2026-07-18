@@ -1,6 +1,8 @@
 import { Router } from 'express'
 import { priceComparisonService } from '../services/priceComparisonService'
 import type { ProductCategory, SceneType } from '../types/requirement'
+import { logger } from '../utils/logger'
+import { createErrorResponse, createSuccessResponse } from '../middlewares/errorHandler'
 
 export const priceComparisonRoutes = (router: Router) => {
   const priceRouter = Router()
@@ -15,17 +17,11 @@ export const priceComparisonRoutes = (router: Router) => {
       const { productName, category, scene } = req.body
 
       if (!productName || !productName.trim()) {
-        return res.status(400).json({
-          success: false,
-          error: { message: '产品名称不能为空' }
-        })
+        return res.status(400).json(createErrorResponse('INVALID_INPUT', '产品名称不能为空'))
       }
 
       if (!category) {
-        return res.status(400).json({
-          success: false,
-          error: { message: '产品品类不能为空' }
-        })
+        return res.status(400).json(createErrorResponse('INVALID_INPUT', '产品品类不能为空'))
       }
 
       const result = await priceComparisonService.compare(
@@ -34,13 +30,10 @@ export const priceComparisonRoutes = (router: Router) => {
         (scene as SceneType) || undefined
       )
 
-      res.json({ success: true, data: result })
+      res.json(createSuccessResponse(result))
     } catch (error: any) {
-      console.error('[PriceComparison] 比价失败:', error)
-      res.status(500).json({
-        success: false,
-        error: { message: error.message || '比价服务异常' }
-      })
+      logger.error('比价服务失败', { error: error.message, stack: error.stack })
+      res.status(500).json(createErrorResponse('INTERNAL_ERROR', error.message || '比价服务异常'))
     }
   })
 

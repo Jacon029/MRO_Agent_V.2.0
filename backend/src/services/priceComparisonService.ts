@@ -9,6 +9,7 @@ import { getProductsByCategory, getAllSuppliers } from '../db/database'
 import type { ProductCategory, SceneType } from '../types/requirement'
 import type { Supplier } from '../types/supplier'
 import { webSearchService } from './webSearchService'
+import { logger } from '../utils/logger'
 
 // ============================================
 // 类型
@@ -114,7 +115,7 @@ async function queryWeb(
       ].filter(Boolean).join(' ') || undefined
     }))
   } catch (error: any) {
-    console.warn('[比价] 联网询价异常:', error.message)
+    logger.warn('联网询价异常', { error: error.message })
     return []
   }
 }

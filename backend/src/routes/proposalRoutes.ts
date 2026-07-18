@@ -1,8 +1,9 @@
-import type { ApiResponse, GenerateProposalRequest, GenerateProposalResponse } from '../types/api'
+import type { GenerateProposalRequest, GenerateProposalResponse } from '../types/api'
 import type { SceneType } from '../types/requirement'
 import { proposalService } from '../services/proposalService'
 import { logger } from '../utils/logger'
 import { pdfService } from '../services/pdfService'
+import { createErrorResponse, createSuccessResponse } from '../middlewares/errorHandler'
 
 export const proposalRoutes = (router: any) => {
   router.post('/proposal/generate', async (req: any, res: any) => {
@@ -13,28 +14,12 @@ export const proposalRoutes = (router: any) => {
 
       if (!products || !Array.isArray(products) || products.length === 0) {
         logger.access('方案生成请求 - 产品列表为空', { ip: clientIp, duration: Date.now() - startTime })
-        const response: ApiResponse<null> = {
-          success: false,
-          error: {
-            code: 'INVALID_INPUT',
-            message: '产品列表不能为空'
-          },
-          timestamp: new Date().toISOString()
-        }
-        return res.status(400).json(response)
+        return res.status(400).json(createErrorResponse('INVALID_INPUT', '产品列表不能为空'))
       }
 
       if (!scene) {
         logger.access('方案生成请求 - 场景为空', { ip: clientIp, duration: Date.now() - startTime })
-        const response: ApiResponse<null> = {
-          success: false,
-          error: {
-            code: 'INVALID_INPUT',
-            message: '应用场景不能为空'
-          },
-          timestamp: new Date().toISOString()
-        }
-        return res.status(400).json(response)
+        return res.status(400).json(createErrorResponse('INVALID_INPUT', '应用场景不能为空'))
       }
 
       const proposal = proposalService.generate({
@@ -54,25 +39,11 @@ export const proposalRoutes = (router: any) => {
         duration
       })
 
-      const response: ApiResponse<GenerateProposalResponse> = {
-        success: true,
-        data: { proposal },
-        timestamp: new Date().toISOString()
-      }
-
-      res.json(response)
+      res.json(createSuccessResponse<GenerateProposalResponse>({ proposal }))
     } catch (error: any) {
       const duration = Date.now() - startTime
       logger.error('方案生成失败', { error: error.message, stack: error.stack, ip: clientIp, duration })
-      const response: ApiResponse<null> = {
-        success: false,
-        error: {
-          code: 'INTERNAL_ERROR',
-          message: error.message || '生成方案失败'
-        },
-        timestamp: new Date().toISOString()
-      }
-      res.status(500).json(response)
+      res.status(500).json(createErrorResponse('INTERNAL_ERROR', error.message || '生成方案失败'))
     }
   })
 
@@ -87,12 +58,7 @@ export const proposalRoutes = (router: any) => {
       const { proposal, format } = req.body
 
       if (!proposal) {
-        const response: ApiResponse<null> = {
-          success: false,
-          error: { code: 'INVALID_INPUT', message: '采购方案数据不能为空' },
-          timestamp: new Date().toISOString()
-        }
-        return res.status(400).json(response)
+        return res.status(400).json(createErrorResponse('INVALID_INPUT', '采购方案数据不能为空'))
       }
 
       const result = await pdfService.generate(proposal, format || 'pdf')
@@ -118,12 +84,7 @@ export const proposalRoutes = (router: any) => {
     } catch (error: any) {
       const duration = Date.now() - startTime
       logger.error('PDF 导出失败', { error: error.message, stack: error.stack, ip: clientIp, duration })
-      const response: ApiResponse<null> = {
-        success: false,
-        error: { code: 'EXPORT_ERROR', message: error.message || 'PDF 导出失败' },
-        timestamp: new Date().toISOString()
-      }
-      res.status(500).json(response)
+      res.status(500).json(createErrorResponse('EXPORT_ERROR', error.message || 'PDF 导出失败'))
     }
   })
 

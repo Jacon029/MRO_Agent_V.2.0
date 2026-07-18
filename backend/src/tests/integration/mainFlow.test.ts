@@ -166,6 +166,8 @@ describe('正常路径 — 建筑工地安全帽采购', () => {
     expect(requirement.products[0].name).toBe('V型透气ABS安全帽')
     expect(requirement.products[0].quantity).toBe(10)
     expect(requirement.createdAt).toBeDefined()
+    // P1 修复（步骤 4.1）：AI 成功路径返回 source='ai'
+    expect(requirement.source).toBe('ai')
 
     // 验证 AI 被调用一次
     expect(aiService.chatWithTools).toHaveBeenCalledTimes(1)
@@ -219,6 +221,8 @@ describe('正常路径 — 焊接车间手套+面罩采购', () => {
     expect(requirement.products.map(p => p.category)).toEqual(
       expect.arrayContaining(['gloves', 'accessories'])
     )
+    // P1 修复（步骤 4.1）：AI 成功路径返回 source='ai'
+    expect(requirement.source).toBe('ai')
   })
 })
 
@@ -248,8 +252,8 @@ describe('异常路径 — AI 失败降级', () => {
     expect(categories).toContain('helmet')
     expect(categories).toContain('gloves')
 
-    // TODO（第三步修复后）：断言 requirement.source === 'fallback'
-    // 当前 ParsedRequirement 接口没有 source 字段，无法区分 AI 成功与降级
+    // P1 修复（步骤 4.1）：降级路径返回 source='fallback'，调用方可据此显示降级提示
+    expect(requirement.source).toBe('fallback')
   })
 })
 

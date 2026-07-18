@@ -9,12 +9,12 @@ import path from 'path'
 dotenv.config({ path: path.resolve(__dirname, '../.env') })
 
 import { validateConfig, PORT } from './config'
+import { logger } from './utils/logger'
 import app from './app'
 
 // 启动时校验必需配置
 validateConfig()
 
 app.listen(PORT, () => {
-  console.log(`[Server] MRO 合规采购助手后端已启动: http://localhost:${PORT}`)
-  console.log(`[Server] 健康检查: http://localhost:${PORT}/health`)
+  logger.access('服务启动', { url: `http://localhost:${PORT}`, healthCheck: `http://localhost:${PORT}/health` })
 })

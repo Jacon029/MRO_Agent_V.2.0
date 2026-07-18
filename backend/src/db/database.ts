@@ -14,6 +14,7 @@ import path from 'path'
 import fs from 'fs'
 import crypto from 'crypto'
 import { DB_PATH } from '../config'
+import { logger } from '../utils/logger'
 import type { Product } from '../types/product'
 import type { Supplier } from '../types/supplier'
 import type { ComplianceRule, ComplianceStatus, ComplianceCheckLog, LogComplianceCheckParams, Scene } from '../types/compliance'
@@ -45,7 +46,7 @@ export function getDb(): Database.Database {
     // 幂等迁移：新增列 / 放宽 CHECK 约束
     runMigrations()
 
-    console.log(`[Database] 数据库已初始化: ${DB_PATH}`)
+    logger.access('数据库已初始化', { dbPath: DB_PATH })
   }
   return db
 }

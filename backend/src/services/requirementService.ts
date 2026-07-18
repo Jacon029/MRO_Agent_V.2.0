@@ -8,6 +8,7 @@ import { aiService, Message } from './aiService'
 import { tools } from '../tools/toolDefinitions'
 import { executeTool } from '../tools/toolExecutor'
 import { loadPrompt } from '../prompts/loader'
+import { logger } from '../utils/logger'
 
 /**
  * 非 MRO 输入异常 — 当 AI 判定用户输入不属于 MRO 劳保用品采购时抛出
@@ -41,6 +42,7 @@ function getSystemPrompt(): string {
 
 /**
  * 场景关键词映射
+ * 仅用于 fallbackAnalyze 的关键词匹配，非跨模块复用，保留在此处
  */
 const SCENE_KEYWORDS: Record<string, SceneType> = {
   '工地': 'construction',
@@ -53,13 +55,8 @@ const SCENE_KEYWORDS: Record<string, SceneType> = {
   '焊割': 'welding'
 }
 
-/**
- * 场景中文映射
- */
-const SCENE_LABELS: Record<SceneType, string> = {
-  construction: '建筑工地/重体力作业',
-  welding: '焊接/热加工作业'
-}
+// SCENE_LABELS 已提取到 constants/index.ts（单一真源）
+// 原在此处定义但未被使用（死代码），已删除
 
 /**
  * 解析 AI 返回的内容为结构化结果
@@ -70,22 +67,22 @@ const SCENE_LABELS: Record<SceneType, string> = {
  * - { type: 'error' } — 解析失败，需要走降级方案
  */
 function parseAIResponse(content: string): ParseResult {
-  console.log('[requirementService] [parseAIResponse] Starting parsing, content length:', content.length)
+  logger.ai('parseAIResponse Starting parsing', { contentLength: content.length })
 
   try {
     const jsonMatch = content.match(/\{[\s\S]*\}/)
     if (!jsonMatch) {
-      console.error('[requirementService] [parseAIResponse] No JSON block found in response')
-      console.error('[requirementService] [parseAIResponse] First 500 chars:', content.substring(0, 500))
+      logger.error('parseAIResponse No JSON block found in response')
+      logger.error('parseAIResponse First 500 chars', { snippet: content.substring(0, 500) })
       return { type: 'error' }
     }
 
-    console.log('[requirementService] [parseAIResponse] Found JSON block, length:', jsonMatch[0].length)
+    logger.ai('parseAIResponse Found JSON block', { length: jsonMatch[0].length })
     const parsed = JSON.parse(jsonMatch[0])
 
     // 优先检查是否为非 MRO 输入
     if (parsed.isMRO === false) {
-      console.log('[requirementService] [parseAIResponse] AI determined input is NOT MRO-related')
+      logger.ai('parseAIResponse AI determined input is NOT MRO-related')
       const message = typeof parsed.message === 'string'
         ? parsed.message
         : '抱歉，本系统仅支持MRO劳保用品采购需求分析，请输入相关的采购需求'
@@ -95,62 +92,62 @@ function parseAIResponse(content: string): ParseResult {
     let scene: SceneType | null = null
     if (parsed.scene === 'construction' || parsed.scene === 'welding') {
       scene = parsed.scene
-      console.log('[requirementService] [parseAIResponse] Scene validated:', scene)
+      logger.ai('parseAIResponse Scene validated', { scene })
     } else if (typeof parsed.scene === 'string') {
-      console.log('[requirementService] [parseAIResponse] Scene is non-standard:', parsed.scene)
+      logger.ai('parseAIResponse Scene is non-standard', { scene: parsed.scene })
       for (const [keyword, value] of Object.entries(SCENE_KEYWORDS)) {
         if (parsed.scene.includes(keyword)) {
           scene = value
-          console.log('[requirementService] [parseAIResponse] Scene mapped via keyword:', keyword, '->', value)
+          logger.ai('parseAIResponse Scene mapped via keyword', { keyword, value })
           break
         }
       }
     } else {
-      console.warn('[requirementService] [parseAIResponse] Scene field missing or invalid:', parsed.scene)
+      logger.warn('parseAIResponse Scene field missing or invalid', { scene: parsed.scene })
     }
 
     if (!Array.isArray(parsed.products)) {
-      console.error('[requirementService] [parseAIResponse] products is not an array, type:', typeof parsed.products)
+      logger.error('parseAIResponse products is not an array', { type: typeof parsed.products })
       return { type: 'error' }
     }
 
-    console.log('[requirementService] [parseAIResponse] Found', parsed.products.length, 'product items in response')
+    logger.ai('parseAIResponse Found product items', { count: parsed.products.length })
     const products: RequirementProduct[] = []
     const validCategories: ProductCategory[] = ['gloves', 'helmet', 'shoes', 'clothing', 'accessories']
 
     for (const item of parsed.products) {
       if (!item.category || !item.name) {
-        console.warn('[requirementService] [parseAIResponse] Skipping item - missing category/name:', item)
+        logger.warn('parseAIResponse Skipping item - missing category/name', { item })
         continue
       }
 
       if (!validCategories.includes(item.category)) {
-        console.warn('[requirementService] [parseAIResponse] Skipping item - invalid category:', item.category)
+        logger.warn('parseAIResponse Skipping item - invalid category', { category: item.category })
         continue
       }
 
       const quantity = typeof item.quantity === 'number' ? item.quantity : 1
       products.push({ category: item.category, name: item.name, quantity })
-      console.log('[requirementService] [parseAIResponse] Added product:', item.name, '-', item.category, 'x', quantity)
+      logger.ai('parseAIResponse Added product', { name: item.name, category: item.category, quantity })
     }
 
     if (!scene) {
-      console.error('[requirementService] [parseAIResponse] Final scene is null')
+      logger.error('parseAIResponse Final scene is null')
     }
     if (products.length === 0) {
-      console.error('[requirementService] [parseAIResponse] No valid products after filtering')
+      logger.error('parseAIResponse No valid products after filtering')
     }
 
     if (!scene || products.length === 0) {
-      console.error('[requirementService] [parseAIResponse] Parsing failed - scene or products invalid')
+      logger.error('parseAIResponse Parsing failed - scene or products invalid')
       return { type: 'error' }
     }
 
-    console.log('[requirementService] [parseAIResponse] Parsing succeeded - scene:', scene, ', products:', products.length)
+    logger.ai('parseAIResponse Parsing succeeded', { scene, productCount: products.length })
     return { type: 'success', scene, products }
   } catch (error: any) {
-    console.error('[requirementService] [parseAIResponse] JSON parsing exception:', error.message)
-    console.error('[requirementService] [parseAIResponse] Response snippet:', content.substring(0, 200))
+    logger.error('parseAIResponse JSON parsing exception', { error: error.message })
+    logger.error('parseAIResponse Response snippet', { snippet: content.substring(0, 200) })
     return { type: 'error' }
   }
 }
@@ -159,15 +156,14 @@ function parseAIResponse(content: string): ParseResult {
  * 使用关键词匹配的降级方案
  */
 function fallbackAnalyze(rawInput: string): ParsedRequirement {
-  console.log('[requirementService] [fallbackAnalyze] ===== START =====')
-  console.log('[requirementService] [fallbackAnalyze] Input:', rawInput)
+  logger.ai('fallbackAnalyze START', { input: rawInput })
 
   let scene: SceneType = 'construction'
   let matchedKeyword: string | null = null
 
   for (const [keyword, value] of Object.entries(SCENE_KEYWORDS)) {
     if (rawInput.includes(keyword)) {
-      console.log('[requirementService] [fallbackAnalyze] Matched keyword:', keyword, '->', value)
+      logger.ai('fallbackAnalyze Matched keyword', { keyword, value })
       if (value === 'welding') {
         scene = 'welding'
         matchedKeyword = keyword
@@ -176,31 +172,31 @@ function fallbackAnalyze(rawInput: string): ParsedRequirement {
     }
   }
 
-  console.log('[requirementService] [fallbackAnalyze] Detected scene:', scene, '(keyword:', matchedKeyword || 'default', ')')
+  logger.ai('fallbackAnalyze Detected scene', { scene, matchedKeyword: matchedKeyword || 'default' })
 
   const quantityMatch = rawInput.match(/(\d+)\s*(副|个|顶|双|套|名|人)/)
   const quantity = quantityMatch ? parseInt(quantityMatch[1]) : 50
-  console.log('[requirementService] [fallbackAnalyze] Extracted quantity:', quantity, '(matched:', quantityMatch?.[0] || 'default 50', ')')
+  logger.ai('fallbackAnalyze Extracted quantity', { quantity, matched: quantityMatch?.[0] || 'default 50' })
 
   const products: RequirementProduct[] = []
 
   if (scene === 'construction') {
-    console.log('[requirementService] [fallbackAnalyze] Processing construction scene')
+    logger.ai('fallbackAnalyze Processing construction scene')
     if (rawInput.includes('手套') || rawInput.includes('劳保')) {
       products.push({ category: 'gloves', name: '防护手套', quantity })
-      console.log('[requirementService] [fallbackAnalyze] Added gloves (matched keyword)')
+      logger.ai('fallbackAnalyze Added gloves (matched keyword)')
     }
     if (rawInput.includes('安全帽') || rawInput.includes('头盔')) {
       products.push({ category: 'helmet', name: '安全帽', quantity })
-      console.log('[requirementService] [fallbackAnalyze] Added helmet (matched keyword)')
+      logger.ai('fallbackAnalyze Added helmet (matched keyword)')
     }
     if (rawInput.includes('鞋') || rawInput.includes('安全鞋')) {
       products.push({ category: 'shoes', name: '安全鞋', quantity })
-      console.log('[requirementService] [fallbackAnalyze] Added shoes (matched keyword)')
+      logger.ai('fallbackAnalyze Added shoes (matched keyword)')
     }
 
     if (products.length === 0) {
-      console.log('[requirementService] [fallbackAnalyze] No product keywords matched, using default construction set')
+      logger.ai('fallbackAnalyze No product keywords matched, using default construction set')
       products.push(
         { category: 'gloves', name: '防护手套', quantity },
         { category: 'helmet', name: '安全帽', quantity },
@@ -208,22 +204,22 @@ function fallbackAnalyze(rawInput: string): ParsedRequirement {
       )
     }
   } else {
-    console.log('[requirementService] [fallbackAnalyze] Processing welding scene')
+    logger.ai('fallbackAnalyze Processing welding scene')
     if (rawInput.includes('手套') || rawInput.includes('劳保')) {
       products.push({ category: 'gloves', name: '焊接手套', quantity })
-      console.log('[requirementService] [fallbackAnalyze] Added gloves (matched keyword)')
+      logger.ai('fallbackAnalyze Added gloves (matched keyword)')
     }
     if (rawInput.includes('安全帽') || rawInput.includes('头盔')) {
       products.push({ category: 'helmet', name: '安全帽', quantity })
-      console.log('[requirementService] [fallbackAnalyze] Added helmet (matched keyword)')
+      logger.ai('fallbackAnalyze Added helmet (matched keyword)')
     }
     if (rawInput.includes('面罩') || rawInput.includes('防护')) {
       products.push({ category: 'accessories', name: '焊接面罩', quantity })
-      console.log('[requirementService] [fallbackAnalyze] Added accessories (matched keyword)')
+      logger.ai('fallbackAnalyze Added accessories (matched keyword)')
     }
 
     if (products.length === 0) {
-      console.log('[requirementService] [fallbackAnalyze] No product keywords matched, using default welding set')
+      logger.ai('fallbackAnalyze No product keywords matched, using default welding set')
       products.push(
         { category: 'gloves', name: '焊接手套', quantity },
         { category: 'helmet', name: '安全帽', quantity },
@@ -232,14 +228,15 @@ function fallbackAnalyze(rawInput: string): ParsedRequirement {
     }
   }
 
-  console.log('[requirementService] [fallbackAnalyze] Generated', products.length, 'products:', products.map(p => p.name).join(', '))
-  console.log('[requirementService] [fallbackAnalyze] ===== END =====')
+  logger.ai('fallbackAnalyze Generated products', { count: products.length, names: products.map(p => p.name) })
+  logger.ai('fallbackAnalyze END')
 
   return {
     id: generateId(),
     rawInput,
     scene,
     products,
+    source: 'fallback',
     createdAt: new Date().toISOString()
   }
 }
@@ -251,26 +248,24 @@ export const requirementService = {
    */
   analyze: async (rawInput: string): Promise<ParsedRequirement> => {
     const startTime = Date.now()
-    console.log('[requirementService] [analyze] ===== START =====')
-    console.log('[requirementService] [analyze] Raw input:', rawInput)
-    console.log('[requirementService] [analyze] Input length:', rawInput.length)
+    logger.ai('analyze START', { input: rawInput, length: rawInput.length })
 
     const messages: Message[] = [
       { role: 'system', content: getSystemPrompt() },
       { role: 'user', content: rawInput }
     ]
 
-    console.log('[requirementService] [analyze] Messages prepared:', messages.length, '(system + user)')
+    logger.ai('analyze Messages prepared', { count: messages.length })
 
     try {
-      console.log('[requirementService] [analyze] Calling aiService.chatWithTools...')
+      logger.ai('analyze Calling aiService.chatWithTools...')
       const aiResponse = await aiService.chatWithTools(
         messages,
         tools,
         async (toolName: string, params: Record<string, any>) => {
-          console.log('[requirementService] [analyze] Tool executor called:', toolName, 'with params:', JSON.stringify(params))
+          logger.ai('analyze Tool executor called', { toolName, params })
           const result = await executeTool(toolName, params)
-          console.log('[requirementService] [analyze] Tool executor result:', toolName, '- success:', result.success)
+          logger.ai('analyze Tool executor result', { toolName, success: result.success })
           return {
             success: result.success,
             data: result.data,
@@ -279,41 +274,36 @@ export const requirementService = {
         }
       )
 
-      console.log('[requirementService] [analyze] AI response received - maxLoopExceeded:', aiResponse.maxLoopExceeded)
-      console.log('[requirementService] [analyze] Tool call stats:', JSON.stringify(aiResponse.toolCallStats))
-      console.log('[requirementService] [analyze] AI response content length:', aiResponse.content.length)
+      logger.ai('analyze AI response received', { maxLoopExceeded: aiResponse.maxLoopExceeded, toolCallStats: aiResponse.toolCallStats, contentLength: aiResponse.content.length })
 
       if (aiResponse.maxLoopExceeded) {
-        console.warn('[requirementService] [analyze] WARNING: Max loop count exceeded, using last response')
+        logger.warn('analyze WARNING: Max loop count exceeded, using last response')
       }
 
-      console.log('[requirementService] [analyze] Starting response parsing...')
+      logger.ai('analyze Starting response parsing...')
       const parsed = parseAIResponse(aiResponse.content)
 
       if (parsed.type === 'non_mro') {
         const duration = Date.now() - startTime
-        console.log('[requirementService] [analyze] ===== END (non-MRO detected) =====')
-        console.log('[requirementService] [analyze] Message:', parsed.message)
-        console.log('[requirementService] [analyze] Total duration:', duration, 'ms')
+        logger.ai('analyze END (non-MRO detected)', { message: parsed.message, duration })
         throw new NonMROError(parsed.message)
       }
 
       if (parsed.type === 'success') {
         const duration = Date.now() - startTime
-        console.log('[requirementService] [analyze] ===== END (AI success) =====')
-        console.log('[requirementService] [analyze] Result - scene:', parsed.scene, ', products:', parsed.products.length)
-        console.log('[requirementService] [analyze] Total duration:', duration, 'ms')
+        logger.ai('analyze END (AI success)', { scene: parsed.scene, productCount: parsed.products.length, duration })
 
         return {
           id: generateId(),
           rawInput,
           scene: parsed.scene,
           products: parsed.products,
+          source: 'ai',
           createdAt: new Date().toISOString()
         }
       }
 
-      console.warn('[requirementService] [analyze] AI response parsing FAILED, switching to fallback')
+      logger.warn('analyze AI response parsing FAILED, switching to fallback')
       return fallbackAnalyze(rawInput)
 
     } catch (error: any) {
@@ -323,11 +313,8 @@ export const requirementService = {
       }
 
       const duration = Date.now() - startTime
-      console.error('[requirementService] [analyze] ===== END (EXCEPTION) =====')
-      console.error('[requirementService] [analyze] Exception caught:', error.message)
-      console.error('[requirementService] [analyze] Stack:', error.stack?.substring(0, 500))
-      console.error('[requirementService] [analyze] Duration before error:', duration, 'ms')
-      console.warn('[requirementService] [analyze] Switching to fallback keyword matching')
+      logger.error('analyze END (EXCEPTION)', { error: error.message, stack: error.stack?.substring(0, 500), duration })
+      logger.warn('analyze Switching to fallback keyword matching')
       return fallbackAnalyze(rawInput)
     }
   }

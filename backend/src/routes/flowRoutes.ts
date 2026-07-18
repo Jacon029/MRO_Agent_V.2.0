@@ -11,11 +11,11 @@
  * 契约不变：arbitrate 与状态机判定逻辑均不在此处，仅做「读取 → 计算 → 持久化」编排。
  */
 
-import type { ApiResponse, ApiError } from '../types/api'
 import type { FlowState, FlowEvent, FlowContext } from '../flow/stateMachine'
 import { reducer } from '../flow/stateMachine'
 import { getChatSession, upsertChatSession, updateSessionContext } from '../db/database'
 import { logger } from '../utils/logger'
+import { createErrorResponse, createSuccessResponse } from '../middlewares/errorHandler'
 
 // ==================== 类型定义 ====================
 
@@ -63,12 +63,7 @@ export const flowRoutes = (router: any) => {
       const session = getChatSession(sessionId)
 
       if (!session) {
-        const response: ApiResponse<null> = {
-          success: false,
-          error: { code: 'NOT_FOUND', message: `会话不存在: ${sessionId}` } as ApiError,
-          timestamp: new Date().toISOString()
-        }
-        return res.status(404).json(response)
+        return res.status(404).json(createErrorResponse('NOT_FOUND', `会话不存在: ${sessionId}`))
       }
 
       let parsed: { flowState?: FlowState; extra?: FlowContext } = {}
@@ -81,21 +76,11 @@ export const flowRoutes = (router: any) => {
       const flowState: FlowState = parsed.flowState || 'IDLE'
       const flowCtx: FlowContext = parsed.extra || {}
 
-      const response: ApiResponse<GetFlowStateResponse> = {
-        success: true,
-        data: { flowState, flowCtx },
-        timestamp: new Date().toISOString()
-      }
       logger.access('查询流程状态', { sessionId, flowState, duration: Date.now() - startTime })
-      res.json(response)
+      res.json(createSuccessResponse<GetFlowStateResponse>({ flowState, flowCtx }))
     } catch (error: any) {
       logger.error('查询流程状态失败', { error: error.message, stack: error.stack })
-      const response: ApiResponse<null> = {
-        success: false,
-        error: { code: 'INTERNAL_ERROR', message: error.message || '查询流程状态失败' } as ApiError,
-        timestamp: new Date().toISOString()
-      }
-      res.status(500).json(response)
+      res.status(500).json(createErrorResponse('INTERNAL_ERROR', error.message || '查询流程状态失败'))
     }
   })
 
@@ -111,15 +96,10 @@ export const flowRoutes = (router: any) => {
       const { event, flowCtx }: AdvanceFlowRequest = req.body
 
       if (!event || !VALID_EVENTS.includes(event)) {
-        const response: ApiResponse<null> = {
-          success: false,
-          error: {
-            code: 'INVALID_INPUT',
-            message: `event 必须为 ${VALID_EVENTS.join(' | ')}`
-          } as ApiError,
-          timestamp: new Date().toISOString()
-        }
-        return res.status(400).json(response)
+        return res.status(400).json(createErrorResponse(
+          'INVALID_INPUT',
+          `event 必须为 ${VALID_EVENTS.join(' | ')}`
+        ))
       }
 
       const existing = getChatSession(sessionId)
@@ -147,11 +127,6 @@ export const flowRoutes = (router: any) => {
         upsertChatSession(sessionId, 'flow', newContext)
       }
 
-      const response: ApiResponse<AdvanceFlowResponse> = {
-        success: true,
-        data: { flowState: nextState, flowCtx: ctx },
-        timestamp: new Date().toISOString()
-      }
       logger.access('推进流程状态', {
         sessionId,
         event,
@@ -159,15 +134,10 @@ export const flowRoutes = (router: any) => {
         to: nextState,
         duration: Date.now() - startTime
       })
-      res.json(response)
+      res.json(createSuccessResponse<AdvanceFlowResponse>({ flowState: nextState, flowCtx: ctx }))
     } catch (error: any) {
       logger.error('推进流程状态失败', { error: error.message, stack: error.stack })
-      const response: ApiResponse<null> = {
-        success: false,
-        error: { code: 'INTERNAL_ERROR', message: error.message || '推进流程状态失败' } as ApiError,
-        timestamp: new Date().toISOString()
-      }
-      res.status(500).json(response)
+      res.status(500).json(createErrorResponse('INTERNAL_ERROR', error.message || '推进流程状态失败'))
     }
   })
 
