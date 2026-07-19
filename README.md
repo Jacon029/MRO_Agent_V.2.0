@@ -36,6 +36,53 @@ MRO（Maintenance, Repair & Operations）合规采购助手是一款基于AI的�
 - Express 4
 - DeepSeek API（AI分析）
 
+## 模块化架构规范
+
+### 架构分层
+
+本项目采用"核心层 + 品类模块层"分层架构：
+
+- **核心层**（`routes/`、`services/`、`repositories/`）：承载与品类无关的通用业务流程，只做协议映射、流程编排和数据访问
+- **品类模块层**（`modules/mro/`）：集中承载 MRO（劳保用品）品类的专属业务逻辑
+
+### `modules/mro/` 目录职责
+
+| 文件 | 职责 |
+|------|------|
+| `modules/mro/index.ts` | `MroModule` 接口定义 + `createMroModule()` 工厂函数（零依赖、零副作用） |
+| `modules/mro/scenes.ts` | 高风险场景常量（`HIGH_RISK_SCENES`） |
+| `modules/mro/categories.ts` | 合法品类常量（`VALID_CATEGORIES`） |
+| `modules/mro/tools.ts` | AI 工具定义（OpenAI Function Calling 格式）+ 类型契约 |
+
+### 核心层禁止事项
+
+**核心层定义**：`routes/`、`services/`、`repositories/` 三个目录
+
+以下行为在核心层被严格禁止：
+
+1. **禁止硬编码品类逻辑**：不得出现 `if (category === 'helmet')` 等品类相关判断
+2. **禁止直接 import 模块内部文件**：必须通过 `mroModule` 接口访问（例外：`tools/toolExecutor.ts` 保留 type-only import）
+3. **禁止定义品类专属常量**：场景列表、品类列表、工具定义等必须来自 `modules/mro/`
+
+### MroModule 接口契约
+
+核心服务通过 `mroModule` 接口消费 MRO 数据，禁止绕过接口直接访问模块内部：
+
+```typescript
+interface MroModule {
+  scenes: { HIGH_RISK_SCENES: ReadonlySet<string> }
+  categories: { VALID: readonly ProductCategory[] }
+  tools: {
+    definitions: readonly ToolDefinition[]
+    names: { TOOL: typeof TOOL_NAMES; AGENT: typeof AGENT_TOOL_NAMES }
+  }
+}
+```
+
+### 第二品类扩展指引
+
+接入第二品类时，创建独立的 `modules/<new-category>/` 目录，不得污染 `modules/mro/`。详细规范见 [项目架构规范_v1.0.md](docs/项目架构规范_v1.0.md) 第 8 章。
+
 ### 项目结构
 
 ```
